@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Instagram, Mail, MessageCircle } from "lucide-react";
-import { motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { CartProvider, VisitTracker } from "./cart";
 import { CartDrawer } from "./cart-drawer";
 import { AnnouncementBar, StoreHeader } from "./header";
@@ -36,6 +36,9 @@ export function StoreChrome({
         className="sf flex min-h-dvh flex-col"
         data-buttons={theme.shape.buttons}
         data-bg={theme.background.style}
+        data-gradient={theme.colors.gradient.enabled ? "on" : undefined}
+        data-hover={theme.motion.hover}
+        data-motion={theme.motion.preset}
         style={{ ...themeVars(theme), ...backgroundStyle(theme) }}
         onClickCapture={
           preview
@@ -47,6 +50,7 @@ export function StoreChrome({
             : undefined
         }
       >
+        <MotionConfig reducedMotion={theme.motion.preset === "none" ? "always" : "user"}>
         <CartProvider slug={store.slug} preview={preview}>
           {!preview && <VisitTracker />}
           <AnnouncementBar />
@@ -57,6 +61,7 @@ export function StoreChrome({
           <CartDrawer />
           <PromoPopup forceOpen={popupPreview} />
         </CartProvider>
+        </MotionConfig>
       </div>
       {theme.customCss && <style>{sanitizeCustomCss(theme.customCss)}</style>}
     </StoreThemeProvider>

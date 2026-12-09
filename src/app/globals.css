@@ -119,8 +119,17 @@
 .sf .sf-h,
 .sf .font-store {
   font-family: var(--sf-font-heading);
-  letter-spacing: -0.02em;
+  font-weight: var(--sf-h-weight, 700);
+  letter-spacing: var(--sf-h-track, -0.02em);
+  text-transform: var(--sf-h-case, none);
   line-height: 1.05;
+}
+.sf h1.sf-h,
+.sf h2.sf-h {
+  zoom: var(--sf-h-zoom, 1);
+}
+.sf main p {
+  line-height: var(--sf-leading, 1.6);
 }
 .sf .sf-muted {
   color: var(--sf-muted);
@@ -152,6 +161,9 @@
   gap: 0.5rem;
   background: var(--sf-primary);
   color: var(--sf-on-primary);
+  font-family: var(--sf-font-btn, inherit);
+  text-transform: var(--sf-btn-case, none);
+  letter-spacing: var(--sf-btn-track, 0);
   border-radius: var(--sf-btn-radius);
   font-weight: 600;
   transition: transform 0.18s ease, filter 0.18s ease, background-color 0.2s, color 0.2s, box-shadow 0.2s;
@@ -312,4 +324,79 @@ html {
   body {
     background: white;
   }
+}
+
+/* ───────── Storefront gradient, hover and entrance motion (theme.colors.gradient / theme.motion) ───────── */
+.sf[data-gradient="on"] .sf-btn,
+.sf[data-gradient="on"] .sf-primary {
+  background: var(--sf-gradient);
+  color: var(--sf-on-gradient);
+}
+.sf[data-gradient="on"][data-buttons="outline"] .sf-btn {
+  background: transparent;
+  color: var(--sf-primary);
+}
+.sf[data-hover="glow"] .sf-card:hover {
+  box-shadow: 0 0 0 1.5px var(--sf-primary), 0 18px 40px -18px color-mix(in srgb, var(--sf-primary) 60%, transparent);
+  border-radius: var(--sf-radius);
+}
+.sf[data-hover="none"] .sf-card img,
+.sf[data-hover="glow"] .sf-card img {
+  transform: none !important;
+}
+
+.sf [data-anim] {
+  transition-property: opacity, transform, filter, clip-path, translate, scale, rotate;
+  transition-duration: var(--sf-anim-dur, 750ms);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sf[data-motion-ready] [data-anim]:not([data-in]) {
+  opacity: 0;
+}
+.sf[data-motion-ready] [data-anim="rise"]:not([data-in]) { translate: 0 40px; }
+.sf[data-motion-ready] [data-anim="zoom"]:not([data-in]) { scale: 0.94; }
+.sf[data-motion-ready] [data-anim="slide-left"]:not([data-in]) { translate: -64px 0; }
+.sf[data-motion-ready] [data-anim="slide-right"]:not([data-in]) { translate: 64px 0; }
+.sf[data-motion-ready] [data-anim="blur"]:not([data-in]) { filter: blur(14px); }
+.sf[data-motion-ready] [data-anim="tilt"]:not([data-in]) { transform: perspective(1200px) rotateX(14deg) translateY(30px); transform-origin: 50% 0; }
+.sf[data-motion-ready] [data-anim="curtain"]:not([data-in]) { opacity: 1; clip-path: inset(0 0 100% 0); }
+.sf[data-motion-ready] [data-anim="float"]:not([data-in]) { translate: 0 90px; }
+.sf [data-anim="curtain"] { clip-path: inset(0 0 0 0); }
+.sf [data-anim="float"] { transition-duration: calc(var(--sf-anim-dur, 750ms) * 1.6); }
+
+/* Mini previews in the builder's motion picker. */
+@keyframes anim-demo {
+  0%, 15% { opacity: 0; }
+  55%, 100% { opacity: 1; translate: 0 0; scale: 1; filter: none; transform: none; clip-path: inset(0 0 0 0); }
+}
+.anim-demo { animation: anim-demo 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; }
+.anim-demo[data-demo="rise"] { translate: 0 14px; }
+.anim-demo[data-demo="zoom"] { scale: 0.85; }
+.anim-demo[data-demo="slide-left"] { translate: -16px 0; }
+.anim-demo[data-demo="slide-right"] { translate: 16px 0; }
+.anim-demo[data-demo="blur"] { filter: blur(6px); }
+.anim-demo[data-demo="tilt"] { transform: perspective(300px) rotateX(30deg); }
+.anim-demo[data-demo="curtain"] { clip-path: inset(0 0 100% 0); }
+.anim-demo[data-demo="float"] { translate: 0 22px; }
+.anim-demo[data-demo="subtle"] { translate: 0 6px; }
+.anim-demo[data-demo="none"] { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf [data-anim] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .anim-demo { animation: none; }
+}
+.sf[data-motion="none"] *,
+.sf[data-motion="none"] *::before,
+.sf[data-motion="none"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }

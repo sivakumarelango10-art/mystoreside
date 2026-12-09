@@ -1,19 +1,13 @@
-import { bodyFont, headingFont } from "./fonts";
+import { bodyFont, headingFont, weightRange } from "./fonts";
+import { onColor } from "./color";
 import type { Theme } from "./schema";
 
-function luminance(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-}
+export { onColor };
 
-/** Black or white, whichever reads better on the given colour. */
-export function onColor(hex: string) {
-  return luminance(hex) > 0.42 ? "#111111" : "#FFFFFF";
-}
+const TRACKING = { tight: "-0.02em", normal: "0em", wide: "0.06em" } as const;
+const LEADING = { snug: "1.45", normal: "1.6", relaxed: "1.8" } as const;
+const H_SIZE = { sm: "0.9", md: "1", lg: "1.12", xl: "1.25" } as const;
+const SPEED = { slow: "1100ms", normal: "750ms", fast: "450ms" } as const;
 
 const RADIUS = { none: "0px", sm: "6px", md: "14px", lg: "24px" } as const;
 
@@ -22,7 +16,22 @@ export function themeVars(t: Theme): React.CSSProperties {
   const h = headingFont(t.fonts.heading);
   const b = bodyFont(t.fonts.body);
   const r = RADIUS[t.shape.radius];
+  const g = t.colors.gradient;
+  const f = t.fonts;
+  const heading = `"${h.family}", ${h.fallback}`;
+  const body = `"${b.family}", ${b.fallback}`;
   return {
+    "--sf-gradient": g.enabled ? `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` : t.colors.primary,
+    "--sf-on-gradient": g.enabled ? onColor(g.from) : onColor(t.colors.primary),
+    "--sf-h-weight": String(f.headingWeight === "light" ? weightRange(h).light : weightRange(h).heavy),
+    "--sf-h-case": f.headingCase === "upper" ? "uppercase" : "none",
+    "--sf-h-track": f.headingCase === "upper" && f.headingTracking === "tight" ? "0.02em" : TRACKING[f.headingTracking],
+    "--sf-h-zoom": H_SIZE[f.headingSize],
+    "--sf-leading": LEADING[f.bodyLeading],
+    "--sf-font-btn": f.buttonFont === "heading" ? heading : body,
+    "--sf-btn-case": f.buttonCase === "upper" ? "uppercase" : "none",
+    "--sf-btn-track": f.buttonCase === "upper" ? "0.06em" : "0em",
+    "--sf-anim-dur": SPEED[t.motion.speed],
     "--sf-primary": t.colors.primary,
     "--sf-on-primary": onColor(t.colors.primary),
     "--sf-accent": t.colors.accent,
@@ -35,8 +44,8 @@ export function themeVars(t: Theme): React.CSSProperties {
     "--sf-radius": r,
     "--sf-radius-sm": t.shape.radius === "none" ? "0px" : `calc(${r} / 2)`,
     "--sf-btn-radius": t.shape.buttons === "pill" ? "999px" : r,
-    "--sf-font-heading": `"${h.family}", ${h.fallback}`,
-    "--sf-font-body": `"${b.family}", ${b.fallback}`,
+    "--sf-font-heading": heading,
+    "--sf-font-body": body,
   } as React.CSSProperties;
 }
 

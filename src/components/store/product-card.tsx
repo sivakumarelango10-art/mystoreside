@@ -20,6 +20,7 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
   const listing = ctx?.theme.listing;
   const cart = useCart();
   const reduce = useReducedMotion();
+  const hover = ctx?.theme.motion.hover ?? "lift";
   const [added, setAdded] = useState(false);
 
   const style = listing?.cardStyle ?? "clean";
@@ -59,8 +60,8 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
 
   return (
     <motion.div
-      className={cn("group relative", style === "framed" && "sf-surface sf-r overflow-hidden")}
-      whileHover={reduce ? undefined : { y: -4 }}
+      className={cn("sf-card group relative transition-shadow duration-300", style === "framed" && "sf-surface sf-r overflow-hidden")}
+      whileHover={reduce || hover !== "lift" ? undefined : { y: -4 }}
       transition={{ type: "spring", stiffness: 380, damping: 26 }}
     >
       <Link href={href} className="block focus-visible:outline-offset-4" aria-label={`${p.name}, ${formatINR(p.price)}${p.rating ? `, rated ${p.rating.avg.toFixed(1)} of 5` : ""}${soldOut ? ", sold out" : ""}`}>

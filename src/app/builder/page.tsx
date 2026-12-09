@@ -21,7 +21,7 @@ export default async function BuilderPage() {
       initialTheme={theme}
       publishedAt={store.themePublishedAt?.toISOString() ?? null}
       hasUnpublished={hasUnpublished}
-      store={{ name: store.name, slug: store.slug, url: storeUrl(store.slug), plan: PLANS[store.plan].name }}
+      store={{ name: store.name, slug: store.slug, url: storeUrl(store.slug), plan: PLANS[store.plan].name, logoUrl: store.logoUrl }}
       premium={PLANS[store.plan].themeCustomization}
       categories={categories}
     />

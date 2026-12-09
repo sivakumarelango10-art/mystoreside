@@ -35,8 +35,14 @@ const videoUrl = z
   .refine((v) => v === "" || v.startsWith("https://") || v.startsWith("/uploads/"), "Paste an https:// video link")
   .default("");
 
+/** Entrance animations. "subtle" is each section's own built-in motion; "none" turns motion off. */
+export const MOTION_PRESETS = ["subtle", "fade", "rise", "zoom", "slide-left", "slide-right", "blur", "tilt", "curtain", "float", "none"] as const;
+export type MotionPreset = (typeof MOTION_PRESETS)[number];
+
 const base = {
   id: z.string().min(1).max(40),
+  /** Overrides the store-wide entrance animation for this section. */
+  animation: z.enum(["inherit", ...MOTION_PRESETS]).default("inherit"),
   hidden: bool(false),
   showOn: z.object({ desktop: bool(true), mobile: bool(true) }).default({}),
   /** Space above the section. */
@@ -247,9 +253,37 @@ export const themeSchema = z.object({
       background: color("#FFFFFF"),
       surface: color("#F6F3EE"),
       text: color("#1A1A1A"),
+      /** Optional two-colour gradient for buttons and primary-coloured blocks. */
+      gradient: z
+        .object({ enabled: bool(false), from: color("#C2470A"), to: color("#E8590C"), angle: int(0, 360, 135) })
+        .default({}),
     })
     .default({}),
-  fonts: z.object({ heading: fontKey(HEADING_FONTS, "fraunces"), body: fontKey(BODY_FONTS, "inter") }).default({}),
+  /** Palettes the merchant saved to come back to. */
+  palettes: z
+    .array(z.object({ name: text(40, "My palette"), primary: color("#C2470A"), accent: color("#1F3B2D"), background: color("#FFFFFF"), surface: color("#F6F3EE"), text: color("#1A1A1A") }))
+    .max(12)
+    .default([]),
+  fonts: z
+    .object({
+      heading: fontKey(HEADING_FONTS, "fraunces"),
+      body: fontKey(BODY_FONTS, "inter"),
+      headingWeight: z.enum(["light", "heavy"]).default("heavy"),
+      headingCase: z.enum(["normal", "upper"]).default("normal"),
+      headingTracking: z.enum(["tight", "normal", "wide"]).default("tight"),
+      headingSize: z.enum(["sm", "md", "lg", "xl"]).default("md"),
+      bodyLeading: z.enum(["snug", "normal", "relaxed"]).default("normal"),
+      buttonFont: z.enum(["body", "heading"]).default("body"),
+      buttonCase: z.enum(["normal", "upper"]).default("normal"),
+    })
+    .default({}),
+  motion: z
+    .object({
+      preset: z.enum(MOTION_PRESETS).default("subtle"),
+      speed: z.enum(["slow", "normal", "fast"]).default("normal"),
+      hover: z.enum(["lift", "zoom", "glow", "none"]).default("lift"),
+    })
+    .default({}),
   shape: z
     .object({
       radius: z.enum(["none", "sm", "md", "lg"]).default("md"),

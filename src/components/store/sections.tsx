@@ -24,8 +24,14 @@ type Of<T extends Section["type"]> = Extract<Section, { type: T }>;
 
 /** Renders the homepage sections in order. In the builder each section can be clicked to edit it. */
 export function StoreSections({ sections, data, selectedId }: { sections: Section[]; data: SectionData; selectedId?: string | null }) {
-  const { preview } = useStoreTheme();
+  const { preview, theme } = useStoreTheme();
   const filtering = Boolean(data.query.c || data.query.q);
+  const animOf = (s: Section) => {
+    const a = s.animation === "inherit" ? theme.motion.preset : s.animation;
+    return a === "subtle" || a === "none" || theme.motion.preset === "none" ? undefined : a;
+  };
+  const animKey = sections.map((s) => `${s.id}:${animOf(s) ?? ""}`).join("|");
+  useSectionReveal(animKey);
   return (
     <>
       {sections.map((s) => {
@@ -38,6 +44,7 @@ export function StoreSections({ sections, data, selectedId }: { sections: Sectio
             key={s.id}
             data-section-id={s.id}
             data-spacing={s.spacing}
+            data-anim={animOf(s)}
             className={cn(
               vis,
               preview && "relative cursor-pointer outline-2 -outline-offset-2 outline-transparent transition-[outline-color] hover:outline-dashed hover:outline-[var(--sf-primary)]",
@@ -51,6 +58,39 @@ export function StoreSections({ sections, data, selectedId }: { sections: Sectio
       })}
     </>
   );
+}
+
+/**
+ * Entrance animations. Sections already on screen when the page loads are shown at once (no flash of
+ * hidden content), the rest animate in as they scroll into view. Without JavaScript nothing is hidden.
+ */
+function useSectionReveal(key: string) {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>(".sf");
+    if (!root) return;
+    const els = [...root.querySelectorAll<HTMLElement>("[data-anim]")];
+    if (!els.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const vh = innerHeight;
+    for (const el of els) {
+      el.removeAttribute("data-in");
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.9 && r.bottom > 0) el.setAttribute("data-in", "");
+    }
+    root.setAttribute("data-motion-ready", "");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.setAttribute("data-in", "");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    els.filter((el) => !el.hasAttribute("data-in")).forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
 }
 
 function SectionView({ s, data }: { s: Section; data: SectionData }) {
@@ -269,6 +309,7 @@ function Slideshow({ s, data }: { s: Of<"slideshow">; data: SectionData }) {
           type: "hero",
           hidden: false,
           spacing: "none",
+          animation: "inherit",
           showOn: s.showOn,
           heading: store.name,
           subheading: store.tagline ?? "",

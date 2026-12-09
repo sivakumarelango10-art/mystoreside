@@ -11,11 +11,12 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { useToast } from "@/components/toast";
-import { newSection, type Section, type SectionType, type Theme } from "@/lib/theme/schema";
+import { MOTION_PRESETS, newSection, type Section, type SectionType, type Theme } from "@/lib/theme/schema";
+import { ColorStudio, MOTION_LABELS, MotionStudio, TypeStudio } from "./studios";
 import { TEMPLATES, applyTemplate, templateTheme } from "@/lib/theme/templates";
-import { BODY_FONTS, HEADING_FONTS, headingFont } from "@/lib/theme/fonts";
+import { HEADING_FONTS, headingFont } from "@/lib/theme/fonts";
 import { SECTION_META, SECTION_ORDER, sectionTitle, type Field } from "./meta";
-import { ColorField, FieldControl, ImageField, Label, Segmented, Toggle, inputCls, type Ctx } from "./fields";
+import { FieldControl, ImageField, Label, Segmented, Toggle, inputCls, type Ctx } from "./fields";
 import type { PreviewMessage } from "./preview-client";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,7 @@ type Props = {
   initialTheme: Theme;
   publishedAt: string | null;
   hasUnpublished: boolean;
-  store: { name: string; slug: string; url: string; plan: string };
+  store: { name: string; slug: string; url: string; plan: string; logoUrl: string | null };
   premium: boolean;
   categories: { id: string; name: string }[];
 };
@@ -321,7 +322,7 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
                   ) : (
                     <SectionsPanel theme={theme} update={update} select={select} premium={premium} />
                   ))}
-                {tab === "design" && <DesignPanel theme={theme} update={update} />}
+                {tab === "design" && <DesignPanel theme={theme} update={update} logoUrl={store.logoUrl} />}
                 {tab === "templates" && (
                   <TemplatesPanel
                     current={theme.template}
@@ -612,6 +613,13 @@ function SectionSettings({ section: s, update, back, ctx, premium }: { section: 
           <Label>Space above</Label>
           <Segmented label="Space above" value={s.spacing} options={[["none", "None"], ["sm", "S"], ["md", "M"], ["lg", "L"]]} onChange={(v) => set("spacing", v)} />
         </div>
+        <label className="block">
+          <Label>Entrance animation</Label>
+          <select className={inputCls} value={s.animation} onChange={(e) => set("animation", e.target.value)}>
+            <option value="inherit">Same as the rest of the store</option>
+            {MOTION_PRESETS.map((p) => <option key={p} value={p}>{MOTION_LABELS[p]}</option>)}
+          </select>
+        </label>
         <Toggle label="Show on desktop" checked={s.showOn.desktop} onChange={(v) => set("showOn", { ...s.showOn, desktop: v })} />
         <Toggle label="Show on mobile" checked={s.showOn.mobile} onChange={(v) => set("showOn", { ...s.showOn, mobile: v })} />
         <Toggle label="Hide this section" hint="Keeps its settings but removes it from your store." checked={s.hidden} onChange={(v) => set("hidden", v)} />
@@ -622,14 +630,7 @@ function SectionSettings({ section: s, update, back, ctx, premium }: { section: 
 
 /* ───────────────────────── design ───────────────────────── */
 
-const PALETTES: { name: string; c: Theme["colors"] }[] = [
-  { name: "Terracotta", c: { primary: "#C2470A", accent: "#1F3B2D", background: "#FFFFFF", surface: "#F6F3EE", text: "#1A1A1A" } },
-  { name: "Indigo dye", c: { primary: "#2B3A8C", accent: "#0F1A3D", background: "#FBFAF6", surface: "#E9ECF7", text: "#141827" } },
-  { name: "Rani pink", c: { primary: "#C2185B", accent: "#3A0B24", background: "#FFF8FA", surface: "#FCE4EC", text: "#26121B" } },
-  { name: "Neem", c: { primary: "#2F7D32", accent: "#143D1C", background: "#FCFDF8", surface: "#E8F3E2", text: "#132015" } },
-  { name: "Haldi", c: { primary: "#C77700", accent: "#3D2600", background: "#FFFBF2", surface: "#FFF0CC", text: "#261A08" } },
-  { name: "Charcoal", c: { primary: "#111111", accent: "#2B2B2B", background: "#FFFFFF", surface: "#F2F2F2", text: "#111111" } },
-];
+
 
 function Group({ title, children, hint }: { title: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -641,51 +642,14 @@ function Group({ title, children, hint }: { title: string; children: React.React
   );
 }
 
-function DesignPanel({ theme, update }: { theme: Theme; update: Update }) {
-  const setColor = (k: keyof Theme["colors"]) => (v: string) => update((t) => ({ ...t, colors: { ...t.colors, [k]: v } }), `color.${k}`);
+function DesignPanel({ theme, update, logoUrl }: { theme: Theme; update: Update; logoUrl: string | null }) {
   return (
     <div>
-      <Group title="Colours" hint="Used for buttons, banners, the footer and highlights across your store.">
-        <div className="flex flex-wrap gap-2">
-          {PALETTES.map((p) => (
-            <button key={p.name} onClick={() => update((t) => ({ ...t, colors: p.c }))} title={p.name} className="group flex items-center gap-1 rounded-full border border-line bg-white py-1 pr-2.5 pl-1 text-xs font-medium transition hover:border-ink/40">
-              <span className="flex -space-x-1.5">
-                {[p.c.primary, p.c.accent, p.c.surface].map((c) => <span key={c} className="size-4 rounded-full ring-2 ring-white" style={{ background: c }} />)}
-              </span>
-              {p.name}
-            </button>
-          ))}
-        </div>
-        <ColorField label="Primary (buttons)" value={theme.colors.primary} onChange={setColor("primary")} />
-        <ColorField label="Accent (footer, bars)" value={theme.colors.accent} onChange={setColor("accent")} />
-        <ColorField label="Background" value={theme.colors.background} onChange={setColor("background")} />
-        <ColorField label="Surface (cards)" value={theme.colors.surface} onChange={setColor("surface")} />
-        <ColorField label="Text" value={theme.colors.text} onChange={setColor("text")} />
-      </Group>
-
-      <Group title="Fonts">
-        <div>
-          <Label>Headings</Label>
-          <div className="grid grid-cols-2 gap-2">
-            {HEADING_FONTS.map((f) => (
-              <button
-                key={f.key}
-                onClick={() => update((t) => ({ ...t, fonts: { ...t.fonts, heading: f.key } }))}
-                className={cn("rounded-xl border bg-white px-3 py-2.5 text-left transition", theme.fonts.heading === f.key ? "border-brand ring-2 ring-brand/20" : "border-line hover:border-ink/30")}
-              >
-                <span className="block truncate text-lg leading-tight" style={{ fontFamily: `"${f.family}", ${f.fallback}` }}>{f.family.split(" ")[0]}</span>
-                <span className="block truncate text-[11px] text-muted">{f.label.replace(/^[^(]+\(|\)$/g, "")}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="block">
-          <Label>Body text</Label>
-          <select className={inputCls} value={theme.fonts.body} onChange={(e) => update((t) => ({ ...t, fonts: { ...t.fonts, body: e.target.value } }))}>
-            {BODY_FONTS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
-          </select>
-        </label>
-      </Group>
+      <div className="mb-6 border-t border-line">
+        <Accordion title="Colour" defaultOpen><ColorStudio theme={theme} update={update} logoUrl={logoUrl} /></Accordion>
+        <Accordion title="Typography"><TypeStudio theme={theme} update={update} /></Accordion>
+        <Accordion title="Motion"><MotionStudio theme={theme} update={update} /></Accordion>
+      </div>
 
       <Group title="Shape">
         <div>
