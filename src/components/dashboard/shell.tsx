@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  Boxes, ChartNoAxesColumn, CreditCard, ExternalLink, LayoutGrid, LifeBuoy, LogOut, Menu, Palette,
+  Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree,
+} from "lucide-react";
+import { Logo } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import { CopyButton } from "@/components/copy-button";
+import { NotificationBell } from "./notification-bell";
+
+type Props = {
+  store: { name: string; slug: string; url: string; plan: string; logoUrl: string | null };
+  user: { name: string; email: string; isAdmin: boolean };
+  pendingOrders: number;
+  children: React.ReactNode;
+};
+
+const NAV = [
+  { group: "Sell", items: [
+    { href: "/dashboard", label: "Home", icon: LayoutGrid, exact: true },
+    { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag, badge: true },
+    { href: "/dashboard/products", label: "Products", icon: Boxes },
+    { href: "/dashboard/categories", label: "Categories", icon: FolderTree },
+    { href: "/dashboard/customers", label: "Customers", icon: Users },
+  ]},
+  { group: "Grow", items: [
+    { href: "/dashboard/analytics", label: "Analytics", icon: ChartNoAxesColumn },
+    { href: "/dashboard/coupons", label: "Coupons", icon: Tag },
+    { href: "/dashboard/carts", label: "Abandoned carts", icon: ShoppingCart },
+  ]},
+  { group: "Store", items: [
+    { href: "/dashboard/storefront", label: "Storefront", icon: Palette },
+    { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
+    { href: "/dashboard/shipping", label: "Shipping", icon: Truck },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings },
+    { href: "/dashboard/support", label: "Help & support", icon: LifeBuoy },
+  ]},
+];
+
+export function DashboardShell({ store, user, pendingOrders, children }: Props) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
+
+  const nav = (
+    <nav className="flex h-full flex-col">
+      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+        <Link href="/dashboard"><Logo light className="text-lg" /></Link>
+        <button className="text-white/60 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button>
+      </div>
+      <div className="mx-3 mb-4 rounded-2xl bg-white/[0.06] p-3">
+        <div className="flex items-center gap-2.5">
+          <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand font-display text-sm font-bold text-white">
+            {store.logoUrl ? <img src={store.logoUrl} alt="" className="size-full object-cover" /> : store.name.slice(0, 1).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-semibold text-white">{store.name}</div>
+            <div className="text-xs text-white/50">{store.plan} plan</div>
+          </div>
+        </div>
+        <a href={store.url} target="_blank" rel="noreferrer" className="mt-3 flex items-center justify-between rounded-lg bg-black/20 px-2.5 py-1.5 text-xs text-white/70 hover:text-white">
+          <span className="truncate">{store.url.replace(/^https?:\/\//, "")}</span>
+          <ExternalLink className="size-3.5 shrink-0" />
+        </a>
+      </div>
+      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+        {NAV.map((g) => (
+          <div key={g.group}>
+            <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-widest text-white/35">{g.group}</div>
+            {g.items.map((it) => {
+              const active = it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(`${it.href}/`);
+              const Icon = it.icon;
+              return (
+                <Link
+                  key={it.href}
+                  href={it.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                    active ? "bg-white text-ink" : "text-white/70 hover:bg-white/[0.07] hover:text-white",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  <span className="flex-1">{it.label}</span>
+                  {"badge" in it && it.badge && pendingOrders > 0 && (
+                    <span className={cn("rounded-full px-1.5 text-[11px] font-bold", active ? "bg-brand text-white" : "bg-brand text-white")}>{pendingOrders}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+        {user.isAdmin && (
+          <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-amber-300 hover:bg-white/[0.07]">
+            <Shield className="size-4" /> Platform admin
+          </Link>
+        )}
+      </div>
+      <div className="border-t border-white/10 p-3">
+        <div className="flex items-center gap-2 px-2">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm text-white">{user.name}</div>
+            <div className="truncate text-xs text-white/45">{user.email}</div>
+          </div>
+          <button onClick={logout} className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white" aria-label="Log out" title="Log out">
+            <LogOut className="size-4" />
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="min-h-dvh bg-paper">
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-64 bg-ink lg:block">{nav}</aside>
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 bg-ink">{nav}</aside>
+        </div>
+      )}
+      <div className="lg:pl-64 print:pl-0">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-6">
+          <button className="rounded-lg p-1.5 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
+          <div className="hidden min-w-0 items-center gap-2 text-sm text-muted sm:flex">
+            <span>Your store link</span>
+            <code className="truncate rounded-md bg-sand px-2 py-0.5 text-ink">{store.url.replace(/^https?:\/\//, "")}</code>
+            <CopyButton text={store.url} label="Copy" />
+          </div>
+          <div className="ml-auto flex items-center gap-1">
+            <NotificationBell />
+          </div>
+        </header>
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}

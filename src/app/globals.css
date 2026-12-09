@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #17140f;
+  --color-ink-2: #3b362e;
+  --color-muted: #776f63;
+  --color-paper: #fbf8f3;
+  --color-sand: #f3ede3;
+  --color-line: #e7e0d4;
+  --color-brand: #e8590c;
+  --color-brand-dark: #c2470a;
+  --color-brand-soft: #fdeadf;
+  --color-moss: #1f3b2d;
+  --color-moss-soft: #e3efe7;
+  --color-ok: #1d7a46;
+  --color-warn: #b7791f;
+  --color-bad: #c0392b;
+
+  --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-brand-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .h-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-weight: 700;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-2xl);
+  }
+  .input {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    background: white;
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(23 20 15 / 0.08);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-bad);
+  }
+  .label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    margin-bottom: 0.35rem;
+  }
+  .grain {
+    background-image: radial-gradient(rgb(23 20 15 / 0.06) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+}
+
+/* Storefront theme — values injected per store */
+.store {
+  --sp: var(--store-primary, #e8590c);
+  --sa: var(--store-accent, #1f2a24);
+}
+.store .btn-store {
+  background: var(--sp);
+  color: white;
+}
+.store .btn-store:hover {
+  filter: brightness(0.93);
+}
+.store .text-sp {
+  color: var(--sp);
+}
+.store .bg-sa {
+  background: var(--sa);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

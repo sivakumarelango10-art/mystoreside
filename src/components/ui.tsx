@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { forwardRef } from "react";
+import { cn } from "@/lib/utils";
+
+type Variant = "primary" | "brand" | "secondary" | "ghost" | "danger";
+const variants: Record<Variant, string> = {
+  primary: "bg-ink text-white hover:bg-ink-2",
+  brand: "bg-brand text-white hover:bg-brand-dark",
+  secondary: "bg-white text-ink border border-line hover:border-ink/40",
+  ghost: "text-ink-2 hover:bg-sand",
+  danger: "bg-white text-bad border border-bad/30 hover:bg-red-50",
+};
+const sizes = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-base" };
+
+export function buttonClass(variant: Variant = "primary", size: keyof typeof sizes = "md", extra?: string) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
+    variants[variant],
+    sizes[size],
+    extra,
+  );
+}
+
+export const Button = forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: keyof typeof sizes; loading?: boolean }
+>(function Button({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }, ref) {
+  return (
+    <button ref={ref} className={buttonClass(variant, size, className)} disabled={disabled || loading} {...rest}>
+      {loading && <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />}
+      {children}
+    </button>
+  );
+});
+
+export function LinkButton({
+  href,
+  variant = "primary",
+  size = "md",
+  className,
+  children,
+  ...rest
+}: { href: string; variant?: Variant; size?: keyof typeof sizes; className?: string; children: React.ReactNode } & Omit<
+  React.AnchorHTMLAttributes<HTMLAnchorElement>,
+  "href"
+>) {
+  return (
+    <Link href={href} className={buttonClass(variant, size, className)} {...rest}>
+      {children}
+    </Link>
+  );
+}
+
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  className,
+}: {
+  label: string;
+  hint?: React.ReactNode;
+  error?: string | null;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <label className={cn("block", className)}>
+      <span className="label">{label}</span>
+      {children}
+      {error ? <span className="mt-1 block text-xs text-bad">{error}</span> : hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
+    </label>
+  );
+}
+
+export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input(
+  { className, ...rest },
+  ref,
+) {
+  return <input ref={ref} className={cn("input", className)} {...rest} />;
+});
+
+export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
+  { className, ...rest },
+  ref,
+) {
+  return <textarea ref={ref} className={cn("input min-h-24", className)} {...rest} />;
+});
+
+export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(function Select(
+  { className, children, ...rest },
+  ref,
+) {
+  return (
+    <select ref={ref} className={cn("input appearance-none bg-[length:16px] bg-[right_0.7rem_center] bg-no-repeat pr-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23776f63' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...rest}>
+      {children}
+    </select>
+  );
+});
+
+export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={cn("card", className)}>{children}</div>;
+}
+
+export function CardHeader({ title, description, action }: { title: string; description?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+const tones = {
+  neutral: "bg-sand text-ink-2",
+  ok: "bg-emerald-50 text-ok",
+  warn: "bg-amber-50 text-warn",
+  bad: "bg-red-50 text-bad",
+  brand: "bg-brand-soft text-brand-dark",
+  info: "bg-sky-50 text-sky-700",
+};
+export function Badge({ tone = "neutral", children, className }: { tone?: keyof typeof tones; children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", tones[tone], className)}>
+      {children}
+    </span>
+  );
+}
+
+export function statusTone(status: string): keyof typeof tones {
+  switch (status) {
+    case "PENDING":
+      return "brand";
+    case "CONFIRMED":
+    case "PROCESSING":
+      return "info";
+    case "SHIPPED":
+      return "warn";
+    case "DELIVERED":
+    case "PAID":
+      return "ok";
+    case "CANCELLED":
+    case "FAILED":
+      return "bad";
+    case "AWAITING_CONFIRMATION":
+      return "warn";
+    default:
+      return "neutral";
+  }
+}
+
+export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="h-display text-3xl">{title}</h1>
+        {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function EmptyState({ icon, title, description, action }: { icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      {icon && <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-sand text-ink-2">{icon}</div>}
+      <h3 className="font-semibold">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div className="card p-5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</div>
+      <div className="h-display mt-2 text-3xl tabular-nums">{value}</div>
+      {sub && <div className="mt-1 text-xs text-muted">{sub}</div>}
+    </div>
+  );
+}
+
+export function Logo({ className, light }: { className?: string; light?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight", light ? "text-white" : "text-ink", className)}>
+      <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
+        <rect width="32" height="32" rx="9" fill="#E8590C" />
+        <path d="M9 13.5h14l-1.2 9.2a2 2 0 0 1-2 1.8h-7.6a2 2 0 0 1-2-1.8z" fill="#fff" />
+        <path d="M12.5 13.5v-1.8a3.5 3.5 0 0 1 7 0v1.8" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />
+      </svg>
+      StoreHub
+    </span>
+  );
+}

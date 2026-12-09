@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: storehub
+      POSTGRES_PASSWORD: storehub
+      POSTGRES_DB: storehub
+    ports:
+      - "5434:5432"
+    volumes:
+      - storehub_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U storehub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    profiles: ["full"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://storehub:storehub@db:5432/storehub
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET (32+ random characters)}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      ROOT_DOMAIN: ${ROOT_DOMAIN:-localhost:3000}
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "3000:3000"
+    volumes:
+      - storehub_uploads:/data/uploads
+
+volumes:
+  storehub_pg:
+  storehub_uploads:
