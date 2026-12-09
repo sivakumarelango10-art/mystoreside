@@ -107,6 +107,18 @@ function Heading({ children, action }: { children: React.ReactNode; action?: Rea
   );
 }
 
+/** In the builder an empty section still shows, so the merchant can see and click it. Buyers never see it. */
+function PreviewEmpty({ title, note }: { title?: string; note: string }) {
+  const { preview } = useStoreTheme();
+  if (!preview) return null;
+  return (
+    <Wrap>
+      {title && <Heading>{title}</Heading>}
+      <div className="sf-surface sf-r sf-muted grid min-h-32 place-items-center border-2 border-dashed border-[var(--sf-line)] px-6 py-8 text-center text-sm">{note}</div>
+    </Wrap>
+  );
+}
+
 /** Brand-coloured animated mesh used when a section has no image. */
 function Aurora({ className }: { className?: string }) {
   return (
@@ -374,7 +386,7 @@ function Featured({ s, data }: { s: Of<"featured">; data: SectionData }) {
   const { base, theme } = useStoreTheme();
   const track = useRef<HTMLDivElement>(null);
   const list = shelf(data.pool, s);
-  if (list.length === 0) return null;
+  if (list.length === 0) return <PreviewEmpty title={s.title} note="No products to show here yet. Add products, or change what this shelf shows. Buyers won't see this section until it has products." />;
   const scroll = (d: number) => track.current?.scrollBy({ left: d * track.current.clientWidth * 0.8, behavior: "smooth" });
   if (s.layout === "grid") {
     return (
@@ -422,7 +434,7 @@ function Featured({ s, data }: { s: Of<"featured">; data: SectionData }) {
 
 function Categories({ s, data }: { s: Of<"categories">; data: SectionData }) {
   const { base } = useStoreTheme();
-  if (data.categories.length === 0) return null;
+  if (data.categories.length === 0) return <PreviewEmpty title={s.title} note="Add categories under Products > Categories and they'll appear here. Hidden from buyers until then." />;
   const href = (slug: string) => `${base}?c=${slug}#products`;
   if (s.style === "pills") {
     return (
@@ -680,7 +692,7 @@ function Countdown({ s }: { s: Of<"countdown"> }) {
 
 function Testimonials({ s }: { s: Of<"testimonials"> }) {
   const items = s.items.filter((t) => t.quote);
-  if (!items.length) return null;
+  if (!items.length) return <PreviewEmpty title={s.title} note="Add a review in the editor to show this section." />;
   return (
     <Wrap>
       <Heading>{s.title}</Heading>
@@ -717,7 +729,7 @@ function Testimonials({ s }: { s: Of<"testimonials"> }) {
 
 function Marquee({ s }: { s: Of<"marquee"> }) {
   const items = s.items.filter(Boolean);
-  if (!items.length) return null;
+  if (!items.length) return <PreviewEmpty note="Add a line of text in the editor to start the ticker." />;
   const dur = { slow: "48s", normal: "30s", fast: "16s" }[s.speed];
   const row = [...items, ...items, ...items];
   return (
@@ -840,7 +852,7 @@ function WhatsAppCta({ s }: { s: Of<"whatsapp"> }) {
 function Faq({ s }: { s: Of<"faq"> }) {
   const [open, setOpen] = useState<number | null>(0);
   const items = s.items.filter((x) => x.q);
-  if (!items.length) return null;
+  if (!items.length) return <PreviewEmpty title={s.title} note="Add a question in the editor to show this section." />;
   return (
     <Wrap className="max-w-3xl">
       <Heading>{s.title}</Heading>

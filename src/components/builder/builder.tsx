@@ -203,11 +203,11 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
     [],
   );
 
-  const TABS: { id: Tab; label: string; icon: typeof Rows3 }[] = [
+  const TABS: { id: Tab; label: string; short?: string; icon: typeof Rows3 }[] = [
     { id: "sections", label: "Sections", icon: Rows3 },
     { id: "design", label: "Design", icon: Paintbrush },
     { id: "templates", label: "Templates", icon: Sparkles },
-    { id: "layout", label: "Header & pages", icon: LayoutPanelTop },
+    { id: "layout", label: "Header & pages", short: "Pages", icon: LayoutPanelTop },
     { id: "code", label: "Code", icon: Code2 },
   ];
 
@@ -266,7 +266,7 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
       <div className="flex min-h-0 flex-1">
         {/* editor panel */}
         <aside className={cn("flex w-full shrink-0 flex-col border-r border-line bg-[#FBF9F5] lg:w-[380px]", mobilePane === "preview" && "max-lg:hidden")}>
-          <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2 pt-2 [scrollbar-width:none]" aria-label="Builder panels">
+          <nav className="grid shrink-0 grid-cols-5 border-b border-line px-1 pt-1.5" aria-label="Builder panels">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -275,11 +275,13 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
                   if (t.id !== "sections") setSelectedId(null);
                   setPopupPreview(false);
                 }}
-                className={cn("relative flex shrink-0 items-center gap-1.5 px-3 pt-1.5 pb-2.5 text-[13px] font-semibold transition", tab === t.id ? "text-ink" : "text-muted hover:text-ink")}
+                className={cn("relative flex min-w-0 flex-col items-center gap-1 px-1 pt-1.5 pb-2 text-[11.5px] leading-tight font-semibold transition", tab === t.id ? "text-ink" : "text-muted hover:text-ink")}
                 aria-current={tab === t.id}
+                aria-label={t.label}
+                title={t.label}
               >
-                <t.icon className="size-4" />
-                {t.label}
+                <t.icon className="size-[18px]" />
+                <span className="max-w-full truncate">{t.short ?? t.label}</span>
                 {tab === t.id && <motion.span layoutId="tab-line" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand" />}
               </button>
             ))}

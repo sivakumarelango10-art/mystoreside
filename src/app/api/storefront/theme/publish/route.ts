@@ -3,13 +3,13 @@ import { db } from "@/lib/db";
 import { ok, parseBody, route } from "@/lib/api";
 import { apiStore } from "@/lib/auth";
 import { themeSchema } from "@/lib/theme/schema";
-import { enforcePlan } from "@/lib/theme/server";
 
 /** Publishes the given theme (the builder sends its current state, so nothing unsaved is lost). */
 export const POST = route(async (req) => {
   const { store } = await apiStore();
   const { theme } = await parseBody(req, z.object({ theme: themeSchema }));
-  const clean = enforcePlan(theme, store);
+  // stored whole; the storefront applies plan limits when it renders (see enforcePlan)
+  const clean = theme;
   const now = new Date();
   await db.store.update({
     where: { id: store.id },
