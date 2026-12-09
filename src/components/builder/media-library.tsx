@@ -7,14 +7,15 @@ import { api, ClientApiError } from "@/lib/client";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 
-export type MediaItem = { id: string; url: string; name: string; size: number; createdAt: string };
+export type MediaItem = { id: string; url: string; name: string; size: number; type: string; createdAt: string };
+const isVideo = (m: Pick<MediaItem, "type" | "url">) => m.type.startsWith("video") || /\.(mp4|webm)(\?|$)/i.test(m.url);
 
 function kb(n: number) {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
 /** The store's image library: upload by click, drop or paste; pick one when `onPick` is given. */
-export function MediaLibrary({ onPick, selected, compact }: { onPick?: (url: string) => void; selected?: string; compact?: boolean }) {
+export function MediaLibrary({ onPick, selected, compact, only }: { onPick?: (url: string) => void; selected?: string; compact?: boolean; only?: "image" | "video" }) {
   const toast = useToast();
   const [items, setItems] = useState<MediaItem[] | null>(null);
   const [limit, setLimit] = useState(0);
@@ -69,7 +70,7 @@ export function MediaLibrary({ onPick, selected, compact }: { onPick?: (url: str
     try {
       await api(`/api/media/${it.id}`, { method: "DELETE" });
       setItems((x) => (x ?? []).filter((m) => m.id !== it.id));
-      toast("Image deleted");
+      toast(isVideo(it) ? "Video deleted" : "Image deleted");
     } catch (e) {
       toast(e instanceof Error ? e.message : "Could not delete", "error");
     }
@@ -105,7 +106,7 @@ export function MediaLibrary({ onPick, selected, compact }: { onPick?: (url: str
       </button>
 
       <div className="mt-2 flex justify-between text-xs text-muted">
-        <span>{items ? `${items.length} of ${limit} images` : "Loading images"}</span>
+        <span>{items ? `${items.length} of ${limit} files` : "Loading your media"}</span>
         {uploading > 0 && (
           <span className="flex items-center gap-1 text-ink-2">
             <Loader2 className="size-3 animate-spin" /> Uploading {uploading}
@@ -117,7 +118,7 @@ export function MediaLibrary({ onPick, selected, compact }: { onPick?: (url: str
         {items === null &&
           Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton aspect-square" />)}
         <AnimatePresence initial={false}>
-          {items?.map((it) => {
+          {items?.filter((it) => !only || (only === "video") === isVideo(it)).map((it) => {
             const on = selected === it.url;
             return (
               <motion.div
@@ -135,7 +136,12 @@ export function MediaLibrary({ onPick, selected, compact }: { onPick?: (url: str
                   aria-label={onPick ? `Use ${it.name}` : it.name}
                   title={`${it.name}, ${kb(it.size)}`}
                 >
-                  <img src={it.url} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+                  {isVideo(it) ? (
+                    <video src={it.url} muted playsInline preload="metadata" className="size-full object-cover" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />
+                  ) : (
+                    <img src={it.url} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+                  )}
+                  {isVideo(it) && <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">Video</span>}
                 </button>
                 {on && (
                   <span className="pointer-events-none absolute top-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-brand text-white">
@@ -202,6 +208,7 @@ export function MediaPickerModal({ open, onClose, onPick, selected }: { open: bo
               </button>
             </div>
             <MediaLibrary
+              only="image"
               selected={selected}
               onPick={(u) => {
                 onPick(u);

@@ -23,5 +23,9 @@ export const POST = route(async (req) => {
       announcement: clean.announcement.enabled ? clean.announcement.text || null : null,
     },
   });
+  // Keep a version for rollback, then trim history to the most recent 30.
+  await db.themeVersion.create({ data: { storeId: store.id, theme: clean, template: clean.template, sectionCount: clean.sections.length } });
+  const stale = await db.themeVersion.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, skip: 30, select: { id: true } });
+  if (stale.length) await db.themeVersion.deleteMany({ where: { id: { in: stale.map((v) => v.id) } } });
   return ok({ publishedAt: now });
 });

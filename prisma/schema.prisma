@@ -120,27 +120,31 @@ model PasswordResetToken {
 }
 
 model Store {
-  id          String      @id @default(cuid())
-  ownerId     String
-  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  name        String
-  slug        String      @unique
-  tagline     String?
-  about       String?
-  niche       String?
-  logoUrl     String?
-  status      StoreStatus @default(ACTIVE)
+  id      String      @id @default(cuid())
+  ownerId String
+  owner   User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name    String
+  slug    String      @unique
+  tagline String?
+  about   String?
+  niche   String?
+  logoUrl String?
+  status  StoreStatus @default(ACTIVE)
 
   // Appearance
-  themeColor   String  @default("#E8590C")
-  accentColor  String  @default("#1F2A24")
-  fontStyle    String  @default("modern") // modern | classic | playful
-  layout       String  @default("grid") // grid | list
-  announcement String?
+  themeColor       String    @default("#E8590C")
+  accentColor      String    @default("#1F2A24")
+  fontStyle        String    @default("modern") // modern | classic | playful
+  layout           String    @default("grid") // grid | list
+  announcement     String?
   /// Visual builder theme (see src/lib/theme). Draft is edited live; published is what buyers see.
   themeDraft       Json?
   themePublished   Json?
   themePublishedAt DateTime?
+
+  // Optional AI Studio (Higgsfield). Secret is AES-256-GCM encrypted.
+  higgsfieldKeyId     String?
+  higgsfieldSecretEnc String?
 
   // Contact & social
   whatsapp  String?
@@ -200,6 +204,10 @@ model Store {
   events        StoreEvent[]
   notifications Notification[]
   media         MediaAsset[]
+  themeVersions ThemeVersion[]
+  subscribers   Subscriber[]
+  reviews       Review[]
+  generations   GenerationJob[]
   weightSlabs   WeightSlab[]
   invoices      BillingInvoice[]
   tickets       SupportTicket[]
@@ -245,9 +253,13 @@ model Product {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  images     ProductImage[]
-  variants   Variant[]
-  orderItems OrderItem[]
+  images      ProductImage[]
+  variants    Variant[]
+  reviews     Review[]
+  /// Kept in step with approved reviews so cards can show stars without a join.
+  ratingAvg   Float          @default(0)
+  ratingCount Int            @default(0)
+  orderItems  OrderItem[]
 
   @@unique([storeId, slug])
   @@index([storeId, status])
@@ -262,14 +274,14 @@ model ProductImage {
 }
 
 model Variant {
-  id        String      @id @default(cuid())
-  productId String
-  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  name      String
-  price     Int?
-  stock     Int         @default(0)
-  sku       String?
-  position  Int         @default(0)
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  price      Int?
+  stock      Int         @default(0)
+  sku        String?
+  position   Int         @default(0)
   orderItems OrderItem[]
 }
 
@@ -332,13 +344,13 @@ model Customer {
 }
 
 model Order {
-  id          String        @id @default(cuid())
+  id          String    @id @default(cuid())
   storeId     String
-  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
   number      Int
-  publicToken String        @unique
+  publicToken String    @unique
   customerId  String?
-  customer    Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
   customerName String
   phone        String
@@ -350,12 +362,12 @@ model Order {
   pincode      String
   note         String?
 
-  subtotal   Int
-  discount   Int     @default(0)
-  shipping   Int     @default(0)
-  total      Int
-  couponCode String?
-  weightGrams Int    @default(0)
+  subtotal    Int
+  discount    Int     @default(0)
+  shipping    Int     @default(0)
+  total       Int
+  couponCode  String?
+  weightGrams Int     @default(0)
 
   status            OrderStatus   @default(PENDING)
   paymentMethod     PaymentMethod
@@ -372,8 +384,9 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items  OrderItem[]
-  events OrderEvent[]
+  items   OrderItem[]
+  events  OrderEvent[]
+  reviews Review[]
 
   @@unique([storeId, number])
   @@index([storeId, status])
@@ -404,19 +417,19 @@ model OrderEvent {
 }
 
 model Cart {
-  id              String    @id @default(cuid())
-  storeId         String
-  store           Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  token           String    @unique
-  customerName    String?
-  phone           String?
-  email           String?
-  items           Json
-  subtotal        Int       @default(0)
+  id               String    @id @default(cuid())
+  storeId          String
+  store            Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  token            String    @unique
+  customerName     String?
+  phone            String?
+  email            String?
+  items            Json
+  subtotal         Int       @default(0)
   recoveredOrderId String?
-  nudgedAt        DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  nudgedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([storeId, updatedAt])
 }
@@ -491,6 +504,89 @@ model MediaAsset {
   size      Int
   type      String
   createdAt DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+/// A published storefront theme, kept so merchants can roll back.
+model ThemeVersion {
+  id           String   @id @default(cuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  theme        Json
+  template     String
+  sectionCount Int
+  label        String?
+  createdAt    DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+/// Newsletter sign-ups from the storefront.
+model Subscriber {
+  id             String    @id @default(cuid())
+  storeId        String
+  store          Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email          String
+  source         String?
+  createdAt      DateTime  @default(now())
+  unsubscribedAt DateTime?
+
+  @@unique([storeId, email])
+  @@index([storeId, createdAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+/// Product reviews. Only buyers with a delivered order can leave one; merchants approve them.
+model Review {
+  id        String       @id @default(cuid())
+  storeId   String
+  store     Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  body      String
+  status    ReviewStatus @default(PENDING)
+  reply     String?
+  createdAt DateTime     @default(now())
+
+  @@unique([orderId, productId])
+  @@index([productId, status])
+  @@index([storeId, status, createdAt])
+}
+
+enum GenerationKind {
+  IMAGE
+  VIDEO
+}
+
+/// An AI Studio (Higgsfield) generation request and its outcome.
+model GenerationJob {
+  id           String         @id @default(cuid())
+  storeId      String
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind         GenerationKind
+  model        String
+  prompt       String
+  params       Json
+  requestId    String?
+  /// queued | in_progress | completed | failed | nsfw | canceled | saved
+  status       String         @default("queued")
+  /// Higgsfield's estimate in millionths of a US dollar.
+  costMicros   Int?
+  resultUrl    String?
+  mediaAssetId String?
+  error        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   @@index([storeId, createdAt])
 }

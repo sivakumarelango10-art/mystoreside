@@ -7,7 +7,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import {
   ArrowLeft, Check, ChevronLeft, CloudOff, Code2, Copy, ExternalLink, Eye, EyeOff, GripVertical, LayoutPanelTop, Loader2, Lock, Monitor, MoreHorizontal,
-  Paintbrush, Plus, Redo2, Rows3, Smartphone, Sparkles, Tablet, Trash2, Undo2, X,
+  History, Paintbrush, Plus, Redo2, Rows3, Smartphone, Sparkles, Tablet, Trash2, Undo2, X,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { useToast } from "@/components/toast";
@@ -68,6 +68,7 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
   const [retry, setRetry] = useState(0);
   const failed = useRef(false);
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
+  const [historyOpen, setHistoryOpen] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const ready = useRef(false);
   const scrollNext = useRef(false);
@@ -191,6 +192,30 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
     }
   }
 
+  /** Loads an older published version, into the draft or straight onto the live store. */
+  async function restore(id: string, live: boolean) {
+    try {
+      const r = await api<{ theme: Theme; publishedAt: string | null }>(`/api/storefront/theme/versions/${id}/restore`, { body: { publish: live } });
+      dispatch({ type: "push", theme: r.theme });
+      setSelectedId(null);
+      if (live && r.publishedAt) {
+        savedJson.current = JSON.stringify(r.theme);
+        setSave("saved");
+        setPublishedAt(r.publishedAt);
+        setUnpublished(false);
+        toast("Rolled back. Your live store shows this version again.");
+      } else {
+        savedJson.current = JSON.stringify(r.theme);
+        setSave("saved");
+        setUnpublished(true);
+        toast("Version loaded into your draft. Publish when you're happy, or press Ctrl+Z to undo.");
+      }
+      setHistoryOpen(false);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not load that version", "error");
+    }
+  }
+
   const select = (id: string | null) => {
     scrollNext.current = Boolean(id);
     setSelectedId(id);
@@ -247,7 +272,8 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
           </div>
           <IconBtn label="Undo (Ctrl+Z)" disabled={!hist.past.length} onClick={() => dispatch({ type: "undo" })}><Undo2 className="size-4" /></IconBtn>
           <IconBtn label="Redo (Ctrl+Shift+Z)" disabled={!hist.future.length} onClick={() => dispatch({ type: "redo" })}><Redo2 className="size-4" /></IconBtn>
-          <MoreMenu onDiscard={discard} canDiscard={unpublished} url={store.url} />
+          <MoreMenu onDiscard={discard} canDiscard={unpublished} url={store.url} onHistory={() => setHistoryOpen(true)} />
+          <VersionHistory open={historyOpen} onClose={() => setHistoryOpen(false)} onRestore={restore} />
           <div className="relative">
             <motion.button
               whileTap={{ scale: 0.95 }}
@@ -363,7 +389,7 @@ function SaveStatus({ state, unpublished, publishedAt }: { state: "saved" | "sav
   );
 }
 
-function MoreMenu({ onDiscard, canDiscard, url }: { onDiscard: () => void; canDiscard: boolean; url: string }) {
+function MoreMenu({ onDiscard, canDiscard, url, onHistory }: { onDiscard: () => void; canDiscard: boolean; url: string; onHistory: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
@@ -374,7 +400,8 @@ function MoreMenu({ onDiscard, canDiscard, url }: { onDiscard: () => void; canDi
             <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
             <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }} className="absolute right-0 z-40 mt-2 w-56 origin-top-right rounded-2xl border border-line bg-white p-1.5 shadow-xl">
               <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sand"><ExternalLink className="size-4" /> View live store</a>
-              <Link href="/dashboard/media" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sand"><Sparkles className="size-4" /> Media library</Link>
+              <button onClick={() => { setOpen(false); onHistory(); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-sand"><History className="size-4" /> Version history</button>
+              <Link href="/dashboard/media" target="_blank" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sand"><Sparkles className="size-4" /> Media library</Link>
               <button disabled={!canDiscard} onClick={() => { setOpen(false); onDiscard(); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-bad hover:bg-red-50 disabled:opacity-40"><Trash2 className="size-4" /> Discard unpublished changes</button>
             </motion.div>
           </>
@@ -581,6 +608,10 @@ function SectionSettings({ section: s, update, back, ctx, premium }: { section: 
         ))}
       </div>
       <div className="mt-6 space-y-3 border-t border-line pt-5">
+        <div>
+          <Label>Space above</Label>
+          <Segmented label="Space above" value={s.spacing} options={[["none", "None"], ["sm", "S"], ["md", "M"], ["lg", "L"]]} onChange={(v) => set("spacing", v)} />
+        </div>
         <Toggle label="Show on desktop" checked={s.showOn.desktop} onChange={(v) => set("showOn", { ...s.showOn, desktop: v })} />
         <Toggle label="Show on mobile" checked={s.showOn.mobile} onChange={(v) => set("showOn", { ...s.showOn, mobile: v })} />
         <Toggle label="Hide this section" hint="Keeps its settings but removes it from your store." checked={s.hidden} onChange={(v) => set("hidden", v)} />
@@ -665,6 +696,10 @@ function DesignPanel({ theme, update }: { theme: Theme; update: Update }) {
           <Label>Buttons</Label>
           <Segmented label="Buttons" value={theme.shape.buttons} options={[["pill", "Pill"], ["solid", "Solid"], ["outline", "Outline"]]} onChange={(v) => update((t) => ({ ...t, shape: { ...t.shape, buttons: v as Theme["shape"]["buttons"] } }))} />
         </div>
+      </Group>
+
+      <Group title="Browser tab icon">
+        <ImageField label="Favicon" hint="A square image, at least 64 by 64 pixels. Leave empty to use your logo." value={theme.favicon} onChange={(u) => update((t) => ({ ...t, favicon: u }))} />
       </Group>
 
       <Group title="Page background">
@@ -849,5 +884,82 @@ function CodePanel({ theme, update, premium }: { theme: Theme; update: Update; p
         <p className="mt-1">Imports and scripts are removed for safety.</p>
       </div>
     </div>
+  );
+}
+
+/* ───────────────────────── version history ───────────────────────── */
+
+type VersionRow = { id: string; template: string; sectionCount: number; label: string | null; createdAt: string };
+
+function VersionHistory({ open, onClose, onRestore }: { open: boolean; onClose: () => void; onRestore: (id: string, live: boolean) => Promise<void> }) {
+  const [rows, setRows] = useState<VersionRow[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    setRows(null);
+    api<{ versions: VersionRow[] }>("/api/storefront/theme/versions").then((r) => setRows(r.versions)).catch(() => setRows([]));
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const name = (key: string) => TEMPLATES.find((t) => t.key === key)?.name ?? key;
+  async function run(id: string, live: boolean) {
+    if (live && !confirm("Roll your live store back to this version? Buyers will see it straight away.")) return;
+    setBusy(id + live);
+    await onRestore(id, live);
+    setBusy(null);
+  }
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50">
+          <motion.div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.aside role="dialog" aria-label="Version history" className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl"
+            initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}>
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h2 className="font-display text-xl font-semibold">Version history</h2>
+                <p className="text-sm text-muted">Every publish is saved. Your last 30 are kept.</p>
+              </div>
+              <button onClick={onClose} className="rounded-full p-2 hover:bg-sand" aria-label="Close version history"><X className="size-5" /></button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3">
+              {rows === null ? (
+                <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-20 !rounded-2xl" />)}</div>
+              ) : rows.length === 0 ? (
+                <p className="px-3 py-10 text-center text-sm text-muted">Nothing here yet. Each time you publish, a copy is saved here so you can come back to it.</p>
+              ) : (
+                <ol className="space-y-2">
+                  {rows.map((v, i) => (
+                    <li key={v.id} className="rounded-2xl border border-line p-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="font-semibold">{when(v.createdAt)}</span>
+                        {i === 0 && <span className="rounded-full bg-ok/10 px-2 py-0.5 text-xs font-semibold text-ok">Live now</span>}
+                        {i > 0 && v.label && <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-medium text-muted">{v.label}</span>}
+                      </div>
+                      <p className="mt-0.5 text-sm text-muted">{name(v.template)} template, {v.sectionCount} section{v.sectionCount === 1 ? "" : "s"}</p>
+                      <div className="mt-3 flex gap-2">
+                        <button disabled={busy !== null} onClick={() => run(v.id, false)} className="rounded-full border border-line px-3 py-1.5 text-sm font-semibold hover:border-ink/40 disabled:opacity-50">
+                          {busy === v.id + false ? "Loading…" : "Load into draft"}
+                        </button>
+                        {i > 0 && (
+                          <button disabled={busy !== null} onClick={() => run(v.id, true)} className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-ink-2 disabled:opacity-50">
+                            {busy === v.id + true ? "Rolling back…" : "Roll back live store"}
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

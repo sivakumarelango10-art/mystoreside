@@ -1,6 +1,6 @@
 import {
   AlignLeft, BadgePercent, CircleHelp, GalleryHorizontalEnd, Images, LayoutGrid, LayoutTemplate, MessageCircle, Megaphone,
-  Quote, Shapes, Sparkles, Timer, type LucideIcon,
+  MailPlus, PlaySquare, Quote, Shapes, ShieldCheck, Sparkles, Timer, type LucideIcon,
 } from "lucide-react";
 import type { SectionType } from "@/lib/theme/schema";
 
@@ -198,9 +198,58 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
       },
     ],
   },
+  video: {
+    label: "Video",
+    description: "A YouTube, Vimeo or MP4 video, such as a product demo or a behind-the-scenes reel.",
+    icon: PlaySquare,
+    fields: [
+      { kind: "text", key: "title", label: "Title (optional)", max: 80 },
+      { kind: "textarea", key: "body", label: "Text (optional)", rows: 2, max: 240 },
+      { kind: "text", key: "url", label: "Video link", placeholder: "https://youtu.be/…", max: 500 },
+      { kind: "image", key: "poster", label: "Cover image", hint: "Shown before the video plays. YouTube links use their own cover if you leave this empty." },
+      { kind: "segmented", key: "aspect", label: "Shape", options: [["16:9", "Wide"], ["9:16", "Reel"], ["1:1", "Square"], ["4:5", "Portrait"]] },
+      { kind: "segmented", key: "width", label: "Width", options: [["contained", "Contained"], ["full", "Full width"]] },
+      { kind: "toggle", key: "autoplay", label: "Autoplay muted, on loop", hint: "Only for MP4 links. YouTube and Vimeo play when tapped." },
+    ],
+  },
+  newsletter: {
+    label: "Newsletter sign-up",
+    description: "Collects emails for launches and offers. Sign-ups appear under Subscribers.",
+    icon: MailPlus,
+    single: true,
+    fields: [
+      { kind: "text", key: "heading", label: "Heading", max: 120 },
+      { kind: "textarea", key: "body", label: "Text", rows: 2, max: 300 },
+      { kind: "text", key: "ctaLabel", label: "Button text", max: 30 },
+      { kind: "text", key: "success", label: "Thank-you message", max: 160 },
+      { kind: "segmented", key: "style", label: "Style", options: [["card", "Card"], ["band", "Colour band"], ["minimal", "Minimal"]] },
+    ],
+  },
+  trust: {
+    label: "Trust badges",
+    description: "Delivery, payment and return promises that reassure first-time buyers.",
+    icon: ShieldCheck,
+    fields: [
+      { kind: "text", key: "title", label: "Title (optional)", max: 80 },
+      { kind: "segmented", key: "style", label: "Style", options: [["row", "Row"], ["cards", "Cards"]] },
+      {
+        kind: "list",
+        key: "items",
+        label: "Badges",
+        itemLabel: "badge",
+        max: 6,
+        blank: { icon: "star", title: "", text: "" },
+        fields: [
+          { kind: "select", key: "icon", label: "Icon", options: [["truck", "Delivery truck"], ["cash", "Cash"], ["refresh", "Returns"], ["shield", "Secure"], ["leaf", "Natural"], ["gift", "Gift"], ["star", "Star"], ["phone", "Support"]] },
+          { kind: "text", key: "title", label: "Title", max: 60 },
+          { kind: "text", key: "text", label: "Text", max: 140 },
+        ],
+      },
+    ],
+  },
 };
 
-export const SECTION_ORDER: SectionType[] = ["hero", "slideshow", "featured", "categories", "catalog", "promo", "countdown", "marquee", "testimonials", "gallery", "richtext", "faq", "whatsapp"];
+export const SECTION_ORDER: SectionType[] = ["hero", "slideshow", "featured", "categories", "catalog", "promo", "countdown", "video", "marquee", "testimonials", "trust", "gallery", "richtext", "faq", "newsletter", "whatsapp"];
 
 /** A short label for a section in the list, from its own content where possible. */
 export function sectionTitle(s: { type: SectionType } & Record<string, unknown>) {

@@ -58,13 +58,14 @@ Already in Storehub: products/variants/categories, CSV import, orders, labels, c
 | Multi-store per owner | Shopify orgs | Productivity | M | 3 |
 | GST tax rules per category | Indian platforms | Compliance | M | 2 |
 
-Phase 1 ships in this release. Phase 2 and 3 each need either an external service the store owner must connect (email provider, Vercel token) or a data model change large enough to deserve its own release.
+Phase 1 ships in this release: theme version history with rollback, video / newsletter / trust-badge sections with per-section spacing, a subscriber list with CSV export, buyer reviews (delivered orders only, merchant-moderated, stars on cards and product pages, `aggregateRating` JSON-LD), wishlist and recently viewed, product CSV export, per-store favicon, and AI Studio. Phase 2 and 3 each need either an external service the store owner must connect (email provider, Vercel token) or a data model change large enough to deserve its own release.
 
 ## 4. Higgsfield AI Studio architecture
 
-- Optional. Hidden unless the store owner connects credentials (Settings → AI Studio) or the platform sets `HIGGSFIELD_KEY_ID`/`HIGGSFIELD_KEY_SECRET`.
+- Optional. Dashboard → AI Studio asks the store owner to connect their own keys (checked with a free estimate call before saving). If the platform sets `HIGGSFIELD_KEY_ID`/`HIGGSFIELD_KEY_SECRET`, paid-plan stores can use those instead, capped at `HIGGSFIELD_MONTHLY_USD_PER_STORE` (default $5) per calendar month.
 - Credentials are stored AES-256-GCM encrypted (`src/lib/crypto.ts`) and only decrypted server-side.
 - Jobs: `POST /api/studio/jobs` submits to `https://api.higgsfield.ai/{model}` with `Authorization: Key id:secret` and an `Idempotency-Key`. A `GenerationJob` row records status, prompt, model, estimated cost (from `POST /estimate/{model}`).
-- Status is polled from the browser through `GET /api/studio/jobs/:id`, which asks Higgsfield and, on `completed`, copies the result into Storehub storage (Higgsfield deletes results after 7 days) and creates a `MediaAsset`.
+- Status is polled from the browser through `GET /api/studio/jobs/:id`, which asks Higgsfield and, on `completed`, claims the job (`completed` → `saving`, so two polls can't save twice), copies every output into Storehub storage (Higgsfield deletes results after 7 days; https only, 80 MB cap, bytes must sniff as an image or MP4/WebM) and creates a `MediaAsset` for each. A save that dies mid-way is retried after three minutes.
+- Guards: at most four running jobs per store, 30 submissions an hour, and the media library must have room before a job starts. Image-to-video can only animate a picture the store already owns.
 - Models: SOUL V2 (`higgsfield-ai/soul/v2/standard`) for images, Wan 2.6 (`wan/v2.6/text-to-video`, `wan/v2.6/image-to-video`) for video.
 - Usage: the studio shows every job with its estimated USD cost and a monthly total. Failed/nsfw jobs are not charged by Higgsfield and are shown as such.

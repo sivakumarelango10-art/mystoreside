@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ChevronDown, ChevronLeft, ChevronRight, Copy, MessageCircle, Star } from "lucide-react";
-import type { Section } from "@/lib/theme/schema";
+import { Banknote, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Gift, Leaf, Loader2, MessageCircle, Phone, Play, RefreshCcw, ShieldCheck, Star, Truck } from "lucide-react";
+import type { BadgeIcon, Section } from "@/lib/theme/schema";
+import { parseVideo } from "@/lib/video";
 import { shelf, type CardProduct, type PoolProduct } from "@/lib/theme/shelf";
 import { ProductCard } from "./product-card";
 import { useStoreTheme } from "./theme-context";
@@ -36,6 +37,7 @@ export function StoreSections({ sections, data, selectedId }: { sections: Sectio
           <div
             key={s.id}
             data-section-id={s.id}
+            data-spacing={s.spacing}
             className={cn(
               vis,
               preview && "relative cursor-pointer outline-2 -outline-offset-2 outline-transparent transition-[outline-color] hover:outline-dashed hover:outline-[var(--sf-primary)]",
@@ -79,6 +81,12 @@ function SectionView({ s, data }: { s: Section; data: SectionData }) {
       return <WhatsAppCta s={s} />;
     case "faq":
       return <Faq s={s} />;
+    case "video":
+      return <Video s={s} />;
+    case "newsletter":
+      return <Newsletter s={s} />;
+    case "trust":
+      return <TrustBadges s={s} />;
   }
 }
 
@@ -260,6 +268,7 @@ function Slideshow({ s, data }: { s: Of<"slideshow">; data: SectionData }) {
           id: s.id,
           type: "hero",
           hidden: false,
+          spacing: "none",
           showOn: s.showOn,
           heading: store.name,
           subheading: store.tagline ?? "",
@@ -878,6 +887,147 @@ function Faq({ s }: { s: Of<"faq"> }) {
           );
         })}
       </div>
+    </Wrap>
+  );
+}
+
+/* ───────────────────────── video ───────────────────────── */
+
+const ASPECT: Record<string, string> = { "16:9": "aspect-video", "9:16": "aspect-[9/16] max-w-sm mx-auto", "1:1": "aspect-square max-w-2xl mx-auto", "4:5": "aspect-[4/5] max-w-md mx-auto" };
+
+function Video({ s }: { s: Of<"video"> }) {
+  const { preview } = useStoreTheme();
+  const [playing, setPlaying] = useState(false);
+  const embed = s.url ? parseVideo(s.url) : null;
+  if (!embed) {
+    return <PreviewEmpty title={s.title} note={s.url ? "That link isn't a YouTube, Vimeo or video-file link." : "Paste a YouTube, Vimeo or MP4 link in the editor to show your video."} />;
+  }
+  const poster = s.poster || (embed.kind === "youtube" ? embed.thumb : undefined);
+  const frame = cn("relative w-full overflow-hidden bg-black/90", ASPECT[s.aspect], s.width === "contained" && "sf-r");
+  const body = (
+    <div className={frame}>
+      {embed.kind === "file" ? (
+        // Autoplay only ever runs muted, which browsers allow and shoppers expect.
+        <video className="absolute inset-0 size-full object-cover" src={embed.src} poster={poster} controls={!s.autoplay} autoPlay={s.autoplay && !preview} muted={s.autoplay} loop={s.autoplay} playsInline preload="metadata" />
+      ) : playing ? (
+        <iframe className="absolute inset-0 size-full" src={embed.src} title={s.title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+      ) : (
+        // Click-to-load keeps third-party players off the page until someone wants them.
+        <button type="button" onClick={(e) => { if (preview) return; e.stopPropagation(); setPlaying(true); }} className="group absolute inset-0 grid place-items-center" aria-label={`Play ${s.title || "video"}`}>
+          {poster && <img src={poster} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" />}
+          <span className="absolute inset-0 bg-black/25 transition group-hover:bg-black/15" />
+          <span className="sf-primary relative grid size-16 place-items-center rounded-full shadow-xl transition group-hover:scale-110 sm:size-20">
+            <Play className="ml-1 size-7 fill-current sm:size-8" />
+          </span>
+        </button>
+      )}
+    </div>
+  );
+  return s.width === "full" ? (
+    <section className="pt-14 sm:pt-20">
+      {(s.title || s.body) && <div className="mx-auto mb-6 max-w-6xl px-4 sm:px-6"><Heading>{s.title}</Heading>{s.body && <p className="sf-muted -mt-3 max-w-2xl">{s.body}</p>}</div>}
+      {body}
+    </section>
+  ) : (
+    <Wrap>
+      {s.title && <Heading>{s.title}</Heading>}
+      {s.body && <p className="sf-muted -mt-3 mb-6 max-w-2xl">{s.body}</p>}
+      {body}
+    </Wrap>
+  );
+}
+
+/* ───────────────────────── newsletter ───────────────────────── */
+
+function Newsletter({ s }: { s: Of<"newsletter"> }) {
+  const { store, preview } = useStoreTheme();
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (preview) return setState("done");
+    setState("busy");
+    setError("");
+    try {
+      const res = await fetch(`/api/public/${store.slug}/subscribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source: "newsletter-section" }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Couldn't subscribe. Try again.");
+      setState("done");
+    } catch (err) {
+      setError((err as Error).message);
+      setState("error");
+    }
+  }
+  const band = s.style === "band";
+  const form = (
+    <AnimatePresence mode="wait" initial={false}>
+      {state === "done" ? (
+        <motion.p key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 font-semibold" role="status">
+          <Check className="size-5" /> {s.success}
+        </motion.p>
+      ) : (
+        <motion.form key="form" exit={{ opacity: 0, y: -8 }} onSubmit={submit} className="flex w-full max-w-md flex-col gap-2 sm:flex-row">
+          <label className="sr-only" htmlFor={`nl-${s.id}`}>Email address</label>
+          <input id={`nl-${s.id}`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"
+            className={cn("h-12 min-w-0 flex-1 rounded-[var(--sf-btn-radius)] border px-4 text-[var(--sf-text)] outline-none focus:ring-2 focus:ring-[var(--sf-primary)]", band ? "border-transparent bg-white" : "sf-line bg-[var(--sf-bg)]")} />
+          <button disabled={state === "busy"} className="sf-btn h-12 shrink-0 px-6 disabled:opacity-60">
+            {state === "busy" ? <Loader2 className="size-4 animate-spin" /> : s.ctaLabel}
+          </button>
+        </motion.form>
+      )}
+    </AnimatePresence>
+  );
+  if (band) {
+    return (
+      <section className="pt-14 sm:pt-20">
+        <div className="sf-accent">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl"><h2 className="sf-h text-3xl">{s.heading}</h2><p className="mt-2 opacity-80">{s.body}</p></div>
+            <div>{form}{error && <p className="mt-2 text-sm text-red-200">{error}</p>}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <Wrap>
+      <div className={cn(s.style === "card" && "sf-surface sf-r px-6 py-12 sm:px-12", "flex flex-col items-center text-center")}>
+        <h2 className="sf-h text-3xl sm:text-4xl">{s.heading}</h2>
+        <p className="sf-muted mt-3 max-w-lg">{s.body}</p>
+        <div className="mt-6 flex w-full justify-center">{form}</div>
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      </div>
+    </Wrap>
+  );
+}
+
+/* ───────────────────────── trust badges ───────────────────────── */
+
+const BADGE: Record<BadgeIcon, typeof Truck> = { truck: Truck, shield: ShieldCheck, refresh: RefreshCcw, cash: Banknote, leaf: Leaf, gift: Gift, star: Star, phone: Phone };
+
+function TrustBadges({ s }: { s: Of<"trust"> }) {
+  const items = s.items.filter((i) => i.title);
+  if (!items.length) return <PreviewEmpty title={s.title} note="Add a badge in the editor to show this section." />;
+  const cards = s.style === "cards";
+  return (
+    <Wrap>
+      {s.title && <Heading>{s.title}</Heading>}
+      <ul className={cn("grid gap-4", items.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : items.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2", !cards && "sf-line border-y py-8")}>
+        {items.map((b, i) => {
+          const Icon = BADGE[b.icon];
+          return (
+            <motion.li key={i} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.07, ease: EASE }}
+              className={cn("flex gap-3", cards ? "sf-surface sf-r flex-col p-5" : "items-start")}>
+              <span className="sf-primary grid size-10 shrink-0 place-items-center rounded-full"><Icon className="size-5" /></span>
+              <span>
+                <span className="block font-semibold">{b.title}</span>
+                {b.text && <span className="sf-muted mt-0.5 block text-sm">{b.text}</span>}
+              </span>
+            </motion.li>
+          );
+        })}
+      </ul>
     </Wrap>
   );
 }

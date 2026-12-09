@@ -14,7 +14,7 @@ export default async function StoreHome({ params, searchParams }: { params: Prom
   // A theme without a catalog still needs somewhere for search and category links to land.
   const sections = theme.sections.some((s) => s.type === "catalog" && !s.hidden)
     ? theme.sections
-    : [...theme.sections, { id: "catalog-fallback", type: "catalog" as const, hidden: false, showOn: { desktop: true, mobile: true }, title: "Shop all", showSort: true, showCategoryFilter: true }];
+    : [...theme.sections, { id: "catalog-fallback", type: "catalog" as const, hidden: false, showOn: { desktop: true, mobile: true }, spacing: "md" as const, title: "Shop all", showSort: true, showCategoryFilter: true }];
   const data = await loadHomeData(store, { ...theme, sections }, sp);
   return <StoreSections sections={sections} data={data} />;
 }

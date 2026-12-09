@@ -48,6 +48,19 @@ export default async function ProductPage({ params }: Props) {
       price: (p.price / 100).toFixed(2),
       availability: !p.trackStock || p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
+    // Only approved reviews from delivered orders count, so this matches what buyers see on the page.
+    ...(detail.p.rating
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: detail.p.rating.avg.toFixed(1), reviewCount: detail.p.rating.count, bestRating: 5, worstRating: 1 },
+          review: detail.p.reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            datePublished: r.createdAt.slice(0, 10),
+            reviewBody: r.body,
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+          })),
+        }
+      : {}),
   };
   return (
     <>

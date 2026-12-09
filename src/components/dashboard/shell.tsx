@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Boxes, ChartNoAxesColumn, CreditCard, ExternalLink, LayoutGrid, LifeBuoy, LogOut, Menu, Palette,
-  Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree, Wand2, Images,
+  Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree, Wand2, Images, Star, MailPlus, Sparkles,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -32,11 +32,14 @@ const NAV = [
     { href: "/dashboard/analytics", label: "Analytics", icon: ChartNoAxesColumn },
     { href: "/dashboard/coupons", label: "Coupons", icon: Tag },
     { href: "/dashboard/carts", label: "Abandoned carts", icon: ShoppingCart },
+    { href: "/dashboard/reviews", label: "Reviews", icon: Star },
+    { href: "/dashboard/subscribers", label: "Subscribers", icon: MailPlus },
   ]},
   { group: "Store", items: [
     { href: "/builder", label: "Store builder", icon: Wand2 },
     { href: "/dashboard/storefront", label: "Storefront settings", icon: Palette },
     { href: "/dashboard/media", label: "Media library", icon: Images },
+    { href: "/dashboard/studio", label: "AI Studio", icon: Sparkles },
     { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     { href: "/dashboard/shipping", label: "Shipping", icon: Truck },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },

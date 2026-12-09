@@ -28,7 +28,7 @@ export function enforcePlan(theme: Theme, store: Pick<Store, "plan">): Theme {
   };
 }
 
-const cardInclude = { images: { take: 2, orderBy: { position: "asc" as const } }, variants: { select: { id: true }, take: 1 } };
+export const cardInclude = { images: { take: 2, orderBy: { position: "asc" as const } }, variants: { select: { id: true }, take: 1 } };
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
 export function toCard(p: CardRow): CardProduct {
@@ -43,6 +43,7 @@ export function toCard(p: CardRow): CardProduct {
     image: p.images[0]?.url ?? null,
     hoverImage: p.images[1]?.url ?? null,
     hasVariants: p.variants.length > 0,
+    rating: p.ratingCount > 0 ? { avg: p.ratingAvg, count: p.ratingCount } : null,
   };
 }
 

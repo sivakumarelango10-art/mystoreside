@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Boxes, Plus, Upload } from "lucide-react";
+import { Boxes, Plus, Upload, Download } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -42,6 +42,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         description={`${total} of ${limitLabel(plan.products)} products on the ${plan.name} plan`}
         actions={
           <>
+            {total > 0 && <a href="/api/products/export" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink/40"><Download className="size-4" /> Export CSV</a>}
             <LinkButton href="/dashboard/products/import" variant="secondary"><Upload className="size-4" /> Import CSV</LinkButton>
             <LinkButton href="/dashboard/products/new" variant="brand"><Plus className="size-4" /> Add product</LinkButton>
           </>

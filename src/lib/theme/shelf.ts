@@ -12,6 +12,8 @@ export type CardProduct = {
   image: string | null;
   hoverImage?: string | null;
   hasVariants?: boolean;
+  /** Approved-review average, when there is at least one review. */
+  rating?: { avg: number; count: number } | null;
 };
 
 /** Card plus the fields shelves sort and filter on. */

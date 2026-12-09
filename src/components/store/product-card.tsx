@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Star } from "lucide-react";
+import { WishlistButton } from "./wishlist";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { track, useCart } from "./cart";
@@ -46,6 +47,13 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
         <span className="font-semibold tabular-nums">{formatINR(p.price)}</span>
         {off > 0 && <span className={cn("text-xs line-through", style === "overlay" ? "text-white/70" : "sf-muted")}>{formatINR(p.compareAtPrice!)}</span>}
       </div>
+      {p.rating && (
+        <div className={cn("mt-1 flex items-center gap-1 text-xs", style === "overlay" ? "text-white/85" : "sf-muted")}>
+          <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
+          <span className="tabular-nums">{p.rating.avg.toFixed(1)}</span>
+          <span>({p.rating.count})</span>
+        </div>
+      )}
     </div>
   );
 
@@ -55,7 +63,7 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
       whileHover={reduce ? undefined : { y: -4 }}
       transition={{ type: "spring", stiffness: 380, damping: 26 }}
     >
-      <Link href={href} className="block focus-visible:outline-offset-4" aria-label={`${p.name}, ${formatINR(p.price)}${soldOut ? ", sold out" : ""}`}>
+      <Link href={href} className="block focus-visible:outline-offset-4" aria-label={`${p.name}, ${formatINR(p.price)}${p.rating ? `, rated ${p.rating.avg.toFixed(1)} of 5` : ""}${soldOut ? ", sold out" : ""}`}>
         <div className={cn("sf-surface relative overflow-hidden", ratio, style !== "framed" && "sf-r")}>
           {p.image ? (
             <>
@@ -90,13 +98,14 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
         </div>
         {style !== "overlay" && info}
       </Link>
+      <WishlistButton productId={p.id} name={p.name} className="absolute top-2.5 right-2.5 size-9" />
       {canQuickAdd && (
         <motion.button
           type="button"
           onClick={quickAdd}
           aria-label={`Add ${p.name} to cart`}
           whileTap={{ scale: 0.85 }}
-          className="sf-btn absolute top-2.5 right-2.5 grid size-10 place-items-center !rounded-full shadow-lg shadow-black/15 transition md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
+          className="sf-btn absolute top-14 right-2.5 grid size-9 place-items-center !rounded-full shadow-lg shadow-black/15 transition md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
         >
           {added ? <Check className="size-4" /> : <Plus className="size-4" />}
         </motion.button>

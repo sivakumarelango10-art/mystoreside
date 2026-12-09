@@ -4,7 +4,7 @@ import { db } from "./db";
 import { env } from "./env";
 
 type Note = {
-  kind: "order" | "low_stock" | "payment" | "system";
+  kind: "order" | "low_stock" | "payment" | "system" | "review";
   title: string;
   body?: string;
   link?: string;

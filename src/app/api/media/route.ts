@@ -4,8 +4,9 @@ import { apiStore } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { saveImage } from "@/lib/storage";
 import { PLANS } from "@/lib/plans";
+import { MEDIA_LIMITS } from "@/lib/media-limits";
 
-const LIMITS = { FREE: 60, GROWTH: 1000, PRO: 5000 } as const;
+const LIMITS = MEDIA_LIMITS;
 
 export const GET = route(async () => {
   const { store } = await apiStore();

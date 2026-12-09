@@ -9,7 +9,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const store = await getStoreBySlug(slug);
   if (!store) return { title: { absolute: "Store not found" } };
   const description = store.seoDescription ?? store.tagline ?? `Shop ${store.name} online. Pay by UPI or cash on delivery.`;
+  // A store's own favicon (from the builder), else its logo; otherwise the platform icon applies.
+  const icon = (await resolveTheme(store)).favicon || store.logoUrl;
   return {
+    icons: icon ? { icon: [{ url: icon }], apple: [{ url: icon }] } : undefined,
     title: { absolute: store.seoTitle ?? store.name, template: `%s · ${store.name}` },
     description,
     alternates: { canonical: storeUrl(store.slug) },

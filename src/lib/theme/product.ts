@@ -16,6 +16,9 @@ export async function loadProductDetail(store: Store, p: FullProduct) {
     orderBy: { views: "desc" },
     include: { images: { take: 2, orderBy: { position: "asc" } }, variants: { select: { id: true }, take: 1 } },
   });
+  const reviews = p.ratingCount > 0
+    ? await db.review.findMany({ where: { productId: p.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, name: true, rating: true, body: true, reply: true, createdAt: true } })
+    : [];
   const pay = publicPaymentInfo(store);
   const trust: TrustInfo = {
     payments: [pay.upi && "UPI", pay.razorpay && "cards and netbanking", pay.cod && "cash on delivery"].filter(Boolean).join(", ") || "Secure checkout",
@@ -35,6 +38,8 @@ export async function loadProductDetail(store: Store, p: FullProduct) {
     optionName: p.optionName,
     variants: p.variants.map((v) => ({ id: v.id, name: v.name, price: v.price, stock: v.stock })),
     category: p.category ? { name: p.category.name, slug: p.category.slug } : null,
+    rating: p.ratingCount > 0 ? { avg: p.ratingAvg, count: p.ratingCount } : null,
+    reviews: reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
   };
   return { p: product, related: related.map(toCard), trust };
 }

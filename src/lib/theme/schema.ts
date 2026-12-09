@@ -27,10 +27,20 @@ const link = (d = "") =>
 const bool = (d: boolean) => z.boolean().default(d);
 const int = (min: number, max: number, d: number) => z.number().int().min(min).max(max).default(d);
 
+/** https links to YouTube, Vimeo or a video file (mp4/webm). */
+const videoUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === "" || v.startsWith("https://") || v.startsWith("/uploads/"), "Paste an https:// video link")
+  .default("");
+
 const base = {
   id: z.string().min(1).max(40),
   hidden: bool(false),
   showOn: z.object({ desktop: bool(true), mobile: bool(true) }).default({}),
+  /** Space above the section. */
+  spacing: z.enum(["none", "sm", "md", "lg"]).default("md"),
 };
 
 export const heroSection = z.object({
@@ -161,6 +171,47 @@ export const faqSection = z.object({
     ]),
 });
 
+export const videoSection = z.object({
+  ...base,
+  type: z.literal("video"),
+  title: text(80, ""),
+  body: text(240, ""),
+  url: videoUrl,
+  poster: image,
+  aspect: z.enum(["16:9", "9:16", "1:1", "4:5"]).default("16:9"),
+  width: z.enum(["contained", "full"]).default("contained"),
+  autoplay: bool(false),
+});
+
+export const newsletterSection = z.object({
+  ...base,
+  type: z.literal("newsletter"),
+  heading: text(120, "First to know about new drops"),
+  body: text(300, "Join our list for launches and members-only offers. No spam, unsubscribe anytime."),
+  ctaLabel: text(30, "Subscribe"),
+  success: text(160, "You're on the list. Watch your inbox for our next drop."),
+  style: z.enum(["card", "band", "minimal"]).default("card"),
+});
+
+const BADGE_ICONS = ["truck", "shield", "refresh", "cash", "leaf", "gift", "star", "phone"] as const;
+export type BadgeIcon = (typeof BADGE_ICONS)[number];
+
+export const trustSection = z.object({
+  ...base,
+  type: z.literal("trust"),
+  title: text(80, ""),
+  items: z
+    .array(z.object({ icon: z.enum(BADGE_ICONS).default("star"), title: text(60), text: text(140) }))
+    .max(6)
+    .default([
+      { icon: "truck", title: "Ships in 48 hours", text: "Packed with care and tracked to your door." },
+      { icon: "cash", title: "Cash on delivery", text: "Pay when it arrives, anywhere in India." },
+      { icon: "refresh", title: "Easy returns", text: "Message us within 48 hours of delivery." },
+      { icon: "shield", title: "Secure UPI payments", text: "Pay straight to the seller, no middlemen." },
+    ]),
+  style: z.enum(["row", "cards"]).default("row"),
+});
+
 export const sectionSchema = z.discriminatedUnion("type", [
   heroSection,
   slideshowSection,
@@ -175,6 +226,9 @@ export const sectionSchema = z.discriminatedUnion("type", [
   richtextSection,
   whatsappSection,
   faqSection,
+  videoSection,
+  newsletterSection,
+  trustSection,
 ]);
 
 export type Section = z.infer<typeof sectionSchema>;
@@ -252,6 +306,8 @@ export const themeSchema = z.object({
       frequency: z.enum(["once", "session", "always"]).default("once"),
     })
     .default({}),
+  /** Browser-tab icon for the storefront. Square image, falls back to the store logo. */
+  favicon: image,
   customCss: z.string().max(20000).default(""),
   sections: z.array(sectionSchema).max(30).default([]),
 });

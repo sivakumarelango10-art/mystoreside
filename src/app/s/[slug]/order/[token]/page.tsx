@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, cn, formatDate, whatsappLink } from "@/lib/utils";
 import { OrderPayment } from "@/components/store/order-payment";
+import { ReviewForm } from "@/components/store/review-form";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,11 @@ export default async function OrderStatusPage({ params, searchParams }: { params
     upi = { link, qr: await QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#111111", light: "#ffffff" } }) };
   }
   const stepIndex = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+  // Delivered orders can review each product once.
+  const reviewed = order.status === "DELIVERED" ? await db.review.findMany({ where: { orderId: order.id }, select: { productId: true } }) : [];
+  const reviewable = order.status === "DELIVERED"
+    ? [...new Map(order.items.filter((i) => i.productId).map((i) => [i.productId!, { productId: i.productId!, name: i.name, imageUrl: i.imageUrl, reviewed: reviewed.some((r) => r.productId === i.productId) }])).values()]
+    : [];
   const needsPayment = order.paymentStatus !== "PAID" && order.paymentMethod !== "COD" && order.status !== "CANCELLED";
 
   return (
@@ -84,7 +90,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
         </div>
       )}
 
-      <div className="mt-8 rounded-3xl bg-[#f7f5f1] p-6">
+      <div className="sf-surface sf-r mt-8 p-6">
         <ul className="space-y-3">
           {order.items.map((it) => (
             <li key={it.id} className="flex gap-3 text-sm">
@@ -110,6 +116,8 @@ export default async function OrderStatusPage({ params, searchParams }: { params
           <p className="mt-2 text-xs text-muted">Placed {formatDate(order.createdAt, true)}</p>
         </div>
       </div>
+
+      <ReviewForm token={order.publicToken} items={reviewable} defaultName={order.customerName} />
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         {store.whatsapp && (

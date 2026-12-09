@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { WishlistLink } from "./wishlist";
 import { useCart } from "./cart";
 import { useStoreTheme } from "./theme-context";
 import { cn } from "@/lib/utils";
@@ -69,6 +70,7 @@ export function StoreHeader() {
           <Search className="size-5" />
         </button>
       )}
+      <WishlistLink />
       <button onClick={() => setDrawerOpen(true)} className="relative rounded-full p-2.5 transition hover:bg-black/5" aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}>
         <motion.span key={bump} className="block" initial={bump ? { rotate: -14, scale: 1.25 } : false} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 12 }}>
           <ShoppingBag className="size-5" />
