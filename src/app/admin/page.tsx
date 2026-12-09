@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/ai/pricing";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -127,11 +128,18 @@ async function Legal() {
 }
 
 async function System() {
-  const [stats, dead, recent] = await Promise.all([
+  const since = new Date(Date.now() - 30 * 86_400_000);
+  const [stats, dead, recent, aiByModel, aiTop] = await Promise.all([
     queueStats(),
     db.backgroundJob.findMany({ where: { status: "dead" }, orderBy: { updatedAt: "desc" }, take: 20 }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 25 }),
+    db.aiUsage.groupBy({ by: ["model", "ok"], where: { createdAt: { gte: since } }, _count: { _all: true }, _sum: { costMicroUsd: true, inputTokens: true, outputTokens: true } }),
+    db.aiUsage.groupBy({ by: ["storeId"], where: { createdAt: { gte: since }, ok: true }, _count: { _all: true }, _sum: { costMicroUsd: true }, orderBy: { _sum: { costMicroUsd: "desc" } }, take: 5 }),
   ]);
+  const topStores = aiTop.length ? await db.store.findMany({ where: { id: { in: aiTop.map((t) => t.storeId) } }, select: { id: true, name: true } }) : [];
+  const aiTotal = aiByModel.reduce((n, r) => n + (r._sum.costMicroUsd ?? 0), 0);
+  const aiCalls = aiByModel.filter((r) => r.ok).reduce((n, r) => n + r._count._all, 0);
+  const aiFails = aiByModel.filter((r) => !r.ok).reduce((n, r) => n + r._count._all, 0);
   const cron = Boolean(process.env.CRON_SECRET);
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -157,6 +165,30 @@ async function System() {
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+      <Card className="p-6">
+        <h2 className="font-semibold">AI writing, last 30 days</h2>
+        <p className="mt-1 text-xs text-muted">Costs are estimates from list prices; the provider&apos;s invoice is the real number.</p>
+        <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+          <div className="rounded-2xl bg-sand px-3 py-3"><div className="text-xl font-semibold tabular-nums">{aiCalls}</div><div className="text-muted">answers</div></div>
+          <div className="rounded-2xl bg-sand px-3 py-3"><div className="text-xl font-semibold tabular-nums">{aiFails}</div><div className="text-muted">failed attempts</div></div>
+          <div className="rounded-2xl bg-sand px-3 py-3"><div className="text-xl font-semibold tabular-nums">{formatUsd(aiTotal)}</div><div className="text-muted">est. cost</div></div>
+        </div>
+        {aiByModel.length > 0 && (
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {aiByModel.map((r) => (
+              <li key={`${r.model}-${r.ok}`} className="flex justify-between gap-3 py-2"><span className="truncate">{r.model} {!r.ok && <Badge tone="warn">failed</Badge>}</span><span className="tabular-nums text-muted">{r._count._all} · {(r._sum.inputTokens ?? 0).toLocaleString()} in / {(r._sum.outputTokens ?? 0).toLocaleString()} out · {formatUsd(r._sum.costMicroUsd ?? 0)}</span></li>
+            ))}
+          </ul>
+        )}
+        {aiTop.length > 0 && (
+          <div className="mt-4 text-sm">
+            <div className="font-medium">Top stores by cost</div>
+            <ul className="mt-1 space-y-1 text-muted">
+              {aiTop.map((t) => <li key={t.storeId} className="flex justify-between"><span className="truncate">{topStores.find((x) => x.id === t.storeId)?.name ?? t.storeId}</span><span className="tabular-nums">{t._count._all} · {formatUsd(t._sum.costMicroUsd ?? 0)}</span></li>)}
+            </ul>
+          </div>
         )}
       </Card>
       <Card className="p-6">

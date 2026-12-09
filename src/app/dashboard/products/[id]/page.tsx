@@ -1,3 +1,4 @@
+import { creditsLeft } from "@/lib/ai/run";
 import { notFound } from "next/navigation";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -23,6 +24,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       categories={categories}
       maxPhotos={PLANS[store.plan].photosPerProduct}
       aiEnabled={Boolean(env.anthropicKey)}
+      aiCredits={creditsLeft(store)}
       storeSlug={store.slug}
       tax={{ enabled: store.gstEnabled, defaultRate: store.defaultTaxRate }}
       product={{
@@ -40,6 +42,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         weightGrams: product.weightGrams,
         taxRate: product.taxRate,
         hsnCode: product.hsnCode,
+        seoTitle: product.seoTitle,
+        seoDescription: product.seoDescription,
         status: product.status,
         featured: product.featured,
         categoryId: product.categoryId,

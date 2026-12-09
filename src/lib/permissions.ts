@@ -61,6 +61,8 @@ const RULES: [prefix: string, need: Permission | Permission[] | null][] = [
   ["/dashboard/reviews", "catalog"],
   ["/api/reviews", "catalog"],
   ["/api/ai", ["catalog", "marketing"]],
+  // Each writing task checks its own permission in the route.
+  ["/api/ai/write", null],
   ["/builder", "design"],
   ["/dashboard/storefront", "design"],
   ["/api/storefront", "design"],

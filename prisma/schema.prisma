@@ -234,6 +234,7 @@ model Store {
   weightSlabs       WeightSlab[]
   invoices          BillingInvoice[]
   tickets           SupportTicket[]
+  aiUsages          AiUsage[]
 
   @@index([ownerId])
 }
@@ -276,16 +277,19 @@ model Product {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  images      ProductImage[]
-  variants    Variant[]
-  reviews     Review[]
+  images         ProductImage[]
+  variants       Variant[]
+  reviews        Review[]
   /// Kept in step with approved reviews so cards can show stars without a join.
-  ratingAvg   Float          @default(0)
-  ratingCount Int            @default(0)
-  orderItems  OrderItem[]
+  ratingAvg      Float          @default(0)
+  ratingCount    Int            @default(0)
+  orderItems     OrderItem[]
   /// Basis points, null = the store's default rate.
-  taxRate     Int?
-  hsnCode     String?
+  taxRate        Int?
+  /// Search listing; falls back to the name and description when empty.
+  seoTitle       String?
+  seoDescription String?
+  hsnCode        String?
 
   @@unique([storeId, slug])
   @@index([storeId, status])
@@ -808,4 +812,25 @@ model CampaignSend {
 
   @@unique([campaignId, email])
   @@index([campaignId, status])
+}
+
+/// Every AI call: which task, which model answered, tokens and estimated cost. Feeds limits and the admin view.
+model AiUsage {
+  id           String   @id @default(cuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  task         String
+  provider     String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  /// Estimated cost in millionths of a US dollar.
+  costMicroUsd Int      @default(0)
+  ok           Boolean
+  error        String?
+  ms           Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([storeId, createdAt])
+  @@index([createdAt])
 }

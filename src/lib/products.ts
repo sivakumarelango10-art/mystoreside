@@ -50,6 +50,8 @@ export async function saveProduct(store: Store, input: ProductInput, id?: string
     weightGrams: input.weightGrams,
     ...(input.taxRate !== undefined ? { taxRate: input.taxRate } : {}),
     ...(input.hsnCode !== undefined ? { hsnCode: input.hsnCode || null } : {}),
+    ...(input.seoTitle !== undefined ? { seoTitle: input.seoTitle || null } : {}),
+    ...(input.seoDescription !== undefined ? { seoDescription: input.seoDescription || null } : {}),
     status: input.status,
     featured: input.featured,
     categoryId: input.categoryId || null,

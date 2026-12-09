@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Mail, MailCheck, Pencil, Plus, Send, Trash2, Users } from "lucide-react";
+import { Mail, MailCheck, Pencil, Plus, Send, Sparkles, Trash2, Users } from "lucide-react";
 import { api } from "@/lib/client";
 import { useToast } from "@/components/toast";
 import { Button, Card, Field, Input, Textarea } from "@/components/ui";
@@ -23,7 +23,9 @@ const STATUS: Record<Campaign["status"], [string, string]> = {
   CANCELED: ["Stopped", "bg-sand text-muted"],
 };
 
-export function CampaignManager({ initial, subscribers, monthly, storeName }: { initial: Campaign[]; subscribers: number; monthly: number; storeName: string }) {
+export function CampaignManager({ initial, subscribers, monthly, storeName, aiCredits }: { initial: Campaign[]; subscribers: number; monthly: number; storeName: string; aiCredits: number | null }) {
+  const [credits, setCredits] = useState(aiCredits ?? 0);
+  const [brief, setBrief] = useState("");
   const toast = useToast();
   const [list, setList] = useState(initial);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -86,6 +88,21 @@ export function CampaignManager({ initial, subscribers, monthly, storeName }: { 
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
             <Card className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_300px]">
               <div className="space-y-4">
+                {aiCredits !== null && (
+                  <div className="rounded-2xl bg-night-soft p-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <Sparkles className="size-4 shrink-0 text-night" />
+                      <input value={brief} onChange={(e) => setBrief(e.target.value)} maxLength={600} placeholder="What's it about? e.g. new festive kurtas, 12 pieces, free gift wrap on first 20 orders" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-night/50" />
+                      <Button size="sm" variant="primary" loading={busy === "ai"} disabled={brief.trim().length < 5 || credits < 1} onClick={() => run("ai", async () => {
+                        const preset = PRESETS.find((p) => p.key === draft.audience.preset);
+                        const r = await api<{ subject: string; body: string; remaining: number }>("/api/ai/write", { body: { task: "campaign", storeName, brief, audience: preset ? `${preset.label} (${preset.hint})` : undefined } });
+                        setDraft((d) => (d ? { ...d, subject: r.subject, body: r.body } : d));
+                        setCredits(r.remaining);
+                        toast(`Draft written. Read it through before sending. ${r.remaining} AI credits left.`);
+                      })}>Draft with AI · 1 of {credits} credits</Button>
+                    </div>
+                  </div>
+                )}
                 <Field label="Subject"><Input value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} maxLength={120} placeholder="New drop: hand-block cotton kurtas" /></Field>
                 <Field label="Message" hint="Plain text. Leave a blank line between paragraphs. Links starting with https:// become clickable.">
                   <Textarea rows={12} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} maxLength={10_000} placeholder={`Hi!\n\nOur festive collection is live. Twelve new pieces, each hand-finished in small batches.\n\nThe first 20 orders get free gift wrap.`} />

@@ -28,6 +28,8 @@ type ProductData = {
   weightGrams: number;
   taxRate?: number | null;
   hsnCode?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   status: "ACTIVE" | "DRAFT";
   featured: boolean;
   categoryId: string | null;
@@ -43,6 +45,7 @@ export function ProductForm({
   categories,
   maxPhotos,
   aiEnabled,
+  aiCredits = 0,
   storeSlug,
   tax,
 }: {
@@ -50,6 +53,8 @@ export function ProductForm({
   categories: { id: string; name: string }[];
   maxPhotos: number;
   aiEnabled: boolean;
+  /** AI credits left this month, shown before a click spends one. */
+  aiCredits?: number;
   storeSlug?: string;
   /** Shown only when the store has GST switched on. */
   tax?: { enabled: boolean; defaultRate: number };
@@ -76,6 +81,10 @@ export function ProductForm({
   const [sku, setSku] = useState(product?.sku ?? "");
   const [taxRate, setTaxRate] = useState(product?.taxRate == null ? "" : String(product.taxRate));
   const [hsn, setHsn] = useState(product?.hsnCode ?? "");
+  const [seoTitle, setSeoTitle] = useState(product?.seoTitle ?? "");
+  const [seoDesc, setSeoDesc] = useState(product?.seoDescription ?? "");
+  const [credits, setCredits] = useState(aiCredits);
+  const [seoWriting, setSeoWriting] = useState(false);
   const [status, setStatus] = useState<"ACTIVE" | "DRAFT">(product?.status ?? "ACTIVE");
   const [featured, setFeatured] = useState(product?.featured ?? false);
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
@@ -127,11 +136,30 @@ export function ProductForm({
         body: { name, keywords: notes, category: categories.find((c) => c.id === categoryId)?.name },
       });
       setDescription(res.description);
-      toast(`Description written · ${res.remaining} AI uses left this month`);
+      setCredits(res.remaining);
+      toast(`Description written · ${res.remaining} AI credits left this month`);
     } catch (e) {
       toast((e as Error).message, "error");
     } finally {
       setWriting(false);
+    }
+  }
+
+  async function writeSeo() {
+    if (name.trim().length < 2) return toast("Enter the product name first", "error");
+    setSeoWriting(true);
+    try {
+      const res = await api<{ title: string; description: string; remaining: number }>("/api/ai/write", {
+        body: { task: "product_seo", name, description: description.slice(0, 2000) || undefined, category: categories.find((c) => c.id === categoryId)?.name },
+      });
+      setSeoTitle(res.title);
+      setSeoDesc(res.description);
+      setCredits(res.remaining);
+      toast(`Search listing written · ${res.remaining} AI credits left`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setSeoWriting(false);
     }
   }
 
@@ -151,6 +179,8 @@ export function ProductForm({
       trackStock,
       lowStockThreshold: Number(lowAt) || 0,
       weightGrams: Number(weight) || 0,
+      seoTitle: seoTitle.trim() || null,
+      seoDescription: seoDesc.trim() || null,
       ...(tax?.enabled ? { taxRate: taxRate === "" ? null : Number(taxRate), hsnCode: hsn || null } : {}),
       status,
       featured,
@@ -228,8 +258,30 @@ export function ProductForm({
                     className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-night/50"
                     maxLength={300}
                   />
-                  <Button type="button" size="sm" variant="primary" onClick={writeWithAI} loading={writing}>Write with AI</Button>
+                  <Button type="button" size="sm" variant="primary" onClick={writeWithAI} loading={writing} disabled={credits < 1} title={credits < 1 ? "No AI credits left this month" : undefined}>Write with AI · 1 of {credits} credits</Button>
                 </div>
+              )}
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader title="Search listing" description="How this product shows up on Google. Left empty, we use the name and description." />
+            <div className="space-y-4 p-5">
+              <div className="rounded-xl border border-line p-4">
+                <div className="truncate text-xs text-muted">{storeSlug ? `${storeSlug} › p › …` : "your-store › p › …"}</div>
+                <div className="mt-0.5 truncate text-lg text-[#1a0dab]">{seoTitle || name || "Product name"}</div>
+                <div className="line-clamp-2 text-sm text-ink-2">{seoDesc || description.slice(0, 160) || "Your description appears here."}</div>
+              </div>
+              <Field label="Title" hint={`${seoTitle.length}/60 characters is ideal`}>
+                <Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} maxLength={70} placeholder={name || "Handwoven cotton saree in rust"} />
+              </Field>
+              <Field label="Description" hint={`${seoDesc.length}/155 characters is ideal`}>
+                <Textarea value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} rows={2} maxLength={170} />
+              </Field>
+              {aiEnabled && (
+                <Button type="button" size="sm" variant="secondary" onClick={writeSeo} loading={seoWriting} disabled={credits < 1}>
+                  <Sparkles className="size-4" /> Write with AI · uses 1 of {credits} credits
+                </Button>
               )}
             </div>
           </Card>

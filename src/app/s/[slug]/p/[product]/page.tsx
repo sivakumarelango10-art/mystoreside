@@ -25,8 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load(slug, product);
   if (!data) return { title: "Not found" };
   const { product: p } = data;
-  const description = (p.description ?? `${p.name} for ${formatINR(p.price)}`).slice(0, 160);
-  return { title: p.name, description, openGraph: { title: p.name, description, images: p.images[0] ? [p.images[0].url] : undefined } };
+  const description = (p.seoDescription || p.description || `${p.name} for ${formatINR(p.price)}`).slice(0, 160);
+  const title = p.seoTitle || p.name;
+  return { title, description, openGraph: { title, description, images: p.images[0] ? [p.images[0].url] : undefined } };
 }
 
 export default async function ProductPage({ params }: Props) {

@@ -1,3 +1,5 @@
+import { creditsLeft } from "@/lib/ai/run";
+import { env } from "@/lib/env";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PLANS } from "@/lib/plans";
@@ -20,6 +22,7 @@ export default async function CampaignsPage() {
         subscribers={subscribers}
         monthly={PLANS[store.plan].emailsPerMonth}
         storeName={store.name}
+        aiCredits={env.anthropicKey ? creditsLeft(store) : null}
       />
     </div>
   );

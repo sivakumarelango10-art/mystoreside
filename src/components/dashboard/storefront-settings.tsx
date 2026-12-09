@@ -25,7 +25,22 @@ const TABS = [
   { key: "contact", label: "Contact & SEO" },
 ] as const;
 
-export function StorefrontSettings({ store, banners, canTheme, url }: { store: S; banners: BannerT[]; canTheme: boolean; url: string }) {
+export function StorefrontSettings({ store, banners, canTheme, url, ai }: { store: S; banners: BannerT[]; canTheme: boolean; url: string; ai?: { credits: number; categories: string[] } | null }) {
+  const [credits, setCredits] = useState(ai?.credits ?? 0);
+  const [seoWriting, setSeoWriting] = useState(false);
+  async function writeSeo() {
+    setSeoWriting(true);
+    try {
+      const r = await api<{ title: string; description: string; remaining: number }>("/api/ai/write", { body: { task: "store_seo", storeName: s.name, about: [s.tagline, s.about].filter(Boolean).join(". ").slice(0, 2000) || undefined, categories: ai?.categories } });
+      setS((p) => ({ ...p, seoTitle: r.title, seoDescription: r.description }));
+      setCredits(r.remaining);
+      toast(`Written · review it, then save. ${r.remaining} AI credits left.`);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Couldn't write", "error");
+    } finally {
+      setSeoWriting(false);
+    }
+  }
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("brand");
   const [s, setS] = useState(store);
   const [busy, setBusy] = useState(false);
@@ -140,7 +155,10 @@ export function StorefrontSettings({ store, banners, canTheme, url }: { store: S
                 <div className="truncate font-medium text-sky-800">{s.seoTitle || s.name}</div>
                 <div className="line-clamp-2 text-sm text-muted">{s.seoDescription || s.tagline || `Shop ${s.name} online.`}</div>
               </div>
-              <Button variant="brand" loading={busy} onClick={() => save(["seoTitle", "seoDescription"])}>Save SEO</Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="brand" loading={busy} onClick={() => save(["seoTitle", "seoDescription"])}>Save SEO</Button>
+                {ai && <Button variant="secondary" loading={seoWriting} disabled={credits < 1} onClick={writeSeo}><Wand2 className="size-4" /> Write with AI · uses 1 of {credits} credits</Button>}
+              </div>
             </div>
           </Card>
         </div>
