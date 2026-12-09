@@ -26,7 +26,7 @@ export function TrackForm({ slug }: { slug: string }) {
       <input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Order number, e.g. 1024" inputMode="numeric" className="input h-12 rounded-xl" required />
       <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile number" inputMode="tel" className="input h-12 rounded-xl" required />
       {error && <p className="text-sm text-bad">{error}</p>}
-      <button disabled={busy} className="btn-store h-12 w-full rounded-full font-semibold disabled:opacity-50">Find my order</button>
+      <button disabled={busy} className="sf-btn h-12 w-full font-semibold disabled:opacity-50">Find my order</button>
     </form>
   );
 }

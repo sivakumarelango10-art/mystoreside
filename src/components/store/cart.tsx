@@ -28,6 +28,13 @@ type Ctx = {
   visitorId: string;
   source: string;
   syncContact: (c: { customerName?: string; phone?: string; email?: string }) => void;
+  /** Slide-out cart */
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
+  /** Increments on every add, so the header can animate the cart icon. */
+  bump: number;
+  /** Store-builder preview: no tracking, no server sync. */
+  preview: boolean;
 };
 
 const CartCtx = createContext<Ctx | null>(null);
@@ -51,8 +58,10 @@ function detectSource() {
   return "other";
 }
 
-export function CartProvider({ slug, children }: { slug: string; children: React.ReactNode }) {
+export function CartProvider({ slug, children, preview = false }: { slug: string; children: React.ReactNode; preview?: boolean }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [bump, setBump] = useState(0);
   const [ready, setReady] = useState(false);
   const [ids, setIds] = useState({ token: "", visitorId: "", source: "direct" });
   const contact = useRef<{ customerName?: string; phone?: string; email?: string }>({});
@@ -76,7 +85,7 @@ export function CartProvider({ slug, children }: { slug: string; children: React
 
   const sync = useCallback(
     (next: CartItem[]) => {
-      if (!ids.token) return;
+      if (!ids.token || preview) return;
       if (syncTimer.current) clearTimeout(syncTimer.current);
       syncTimer.current = setTimeout(() => {
         fetch(`/api/public/${slug}/cart`, {
@@ -91,7 +100,7 @@ export function CartProvider({ slug, children }: { slug: string; children: React
         }).catch(() => {});
       }, 800);
     },
-    [slug, ids.token],
+    [slug, ids.token, preview],
   );
 
   const commit = useCallback(
@@ -112,7 +121,12 @@ export function CartProvider({ slug, children }: { slug: string; children: React
       count: items.reduce((s, i) => s + i.quantity, 0),
       subtotal: items.reduce((s, i) => s + i.price * i.quantity, 0),
       ...ids,
+      drawerOpen,
+      setDrawerOpen,
+      bump,
+      preview,
       add: (item) => {
+        setBump((b) => b + 1);
         const hit = items.find((i) => same(i, item.productId, item.variantId));
         commit(hit ? items.map((i) => (same(i, item.productId, item.variantId) ? { ...i, quantity: Math.min(99, i.quantity + item.quantity) } : i)) : [...items, item]);
       },
@@ -129,7 +143,7 @@ export function CartProvider({ slug, children }: { slug: string; children: React
         sync(items);
       },
     };
-  }, [items, ready, ids, slug, commit, sync]);
+  }, [items, ready, ids, slug, commit, sync, drawerOpen, bump, preview]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }
@@ -152,12 +166,12 @@ export function track(slug: string, type: "VISIT" | "PRODUCT_VIEW" | "ADD_TO_CAR
 
 /** Records one VISIT per browser session per store. */
 export function VisitTracker() {
-  const { slug, visitorId, source, ready } = useCart();
+  const { slug, visitorId, source, ready, preview } = useCart();
   useEffect(() => {
-    if (!ready || sessionStorage.getItem(`sh_v_${slug}`)) return;
+    if (!ready || preview || sessionStorage.getItem(`sh_v_${slug}`)) return;
     sessionStorage.setItem(`sh_v_${slug}`, "1");
     track(slug, "VISIT", visitorId, source);
-  }, [ready, slug, visitorId, source]);
+  }, [ready, slug, visitorId, source, preview]);
   return null;
 }
 

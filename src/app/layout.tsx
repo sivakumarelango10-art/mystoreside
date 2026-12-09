@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/toast";
+import { MotionProvider } from "@/components/motion";
 
-const body = Inter({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--ff-display", display: "swap" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--ff-display", display: "swap", axes: ["opsz", "wdth"] });
 const logo = Fraunces({ subsets: ["latin"], weight: ["700"], variable: "--ff-logo", display: "swap" });
 
 export const metadata: Metadata = {
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${body.variable} ${display.variable} ${logo.variable}`}>
       <body>
-        <ToastProvider>{children}</ToastProvider>
+        <MotionProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </MotionProvider>
       </body>
     </html>
   );

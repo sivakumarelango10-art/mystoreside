@@ -38,7 +38,7 @@ export function CartView({ base }: { base: string }) {
         <ShoppingBag className="mx-auto size-10 text-black/20" />
         <h1 className="mt-4 font-store text-2xl font-bold">Your cart is empty</h1>
         <p className="mt-1 text-muted">Find something you love.</p>
-        <Link href={base} className="btn-store mt-6 inline-flex h-12 items-center rounded-full px-8 font-semibold">Start shopping</Link>
+        <Link href={base} className="sf-btn mt-6 inline-flex h-12 items-center px-8 font-semibold">Start shopping</Link>
       </div>
     );
   }
@@ -78,7 +78,7 @@ export function CartView({ base }: { base: string }) {
             <div className="flex justify-between border-t border-black/10 pt-3 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatINR(quote?.total ?? cart.subtotal)}</dd></div>
           </dl>
           <p className="mt-2 text-xs text-muted">Coupons can be applied at checkout.</p>
-          <Link href={`${base}/checkout`} className="btn-store mt-5 flex h-12 items-center justify-center rounded-full font-semibold">Checkout</Link>
+          <Link href={`${base}/checkout`} className="sf-btn mt-5 flex h-12 items-center justify-center font-semibold">Checkout</Link>
           <Link href={base} className="mt-3 block text-center text-sm font-medium underline underline-offset-4">Continue shopping</Link>
         </div>
       </div>

@@ -63,7 +63,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
             const done = i <= stepIndex;
             return (
               <li key={s} className="text-center">
-                <div className={cn("mx-auto h-1.5 rounded-full", done ? "btn-store" : "bg-black/10")} />
+                <div className={cn("mx-auto h-1.5 rounded-full", done ? "sf-primary" : "bg-black/10")} />
                 <div className={cn("mt-2 text-[11px] sm:text-xs", done ? "font-semibold" : "text-muted")}>{ORDER_STATUS_LABEL[s] === "New" ? "Placed" : ORDER_STATUS_LABEL[s]}</div>
               </li>
             );
@@ -105,7 +105,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
           <div className="flex justify-between text-xs text-muted"><dt>Payment</dt><dd>{PAYMENT_METHOD_LABEL[order.paymentMethod]} · {order.paymentStatus === "PAID" ? "Paid" : order.paymentMethod === "COD" ? "Pay on delivery" : order.paymentStatus === "AWAITING_CONFIRMATION" ? "Being verified" : "Pending"}</dd></div>
         </dl>
         <div className="mt-4 border-t border-black/10 pt-4 text-sm">
-          <div className="text-xs font-semibold uppercase tracking-wider text-muted">Delivering to</div>
+          <div className="text-sm font-medium text-muted">Delivering to</div>
           <p className="mt-1">{order.customerName}, {order.addressLine1}{order.addressLine2 && `, ${order.addressLine2}`}, {order.city}, {order.state} {order.pincode}</p>
           <p className="mt-2 text-xs text-muted">Placed {formatDate(order.createdAt, true)}</p>
         </div>

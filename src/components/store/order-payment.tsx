@@ -46,7 +46,7 @@ export function OrderPayment(props: {
             <div className="text-sm text-muted">Pay with any UPI app</div>
             <div className="text-3xl font-bold">{formatINR(props.total)}</div>
             {props.upiId && <div className="mt-1 flex items-center gap-1 text-sm">to <code className="rounded bg-black/5 px-1.5">{props.upiId}</code><CopyButton text={props.upiId} /></div>}
-            <a href={props.upi.link} className="btn-store mt-4 flex h-12 items-center justify-center gap-2 rounded-full font-semibold sm:hidden">
+            <a href={props.upi.link} className="sf-btn mt-4 flex h-12 items-center justify-center gap-2 font-semibold sm:hidden">
               <Smartphone className="size-4" /> Open UPI app
             </a>
             <p className="mt-3 text-xs text-muted">Scan the QR on another phone, or tap the button if you're on mobile. Pay the exact amount.</p>
@@ -71,7 +71,7 @@ export function OrderPayment(props: {
           <label className="text-sm font-semibold">After paying, enter the UPI reference number (UTR)</label>
           <div className="mt-2 flex gap-2">
             <input value={utr} onChange={(e) => setUtr(e.target.value)} inputMode="numeric" placeholder="12-digit UTR / transaction ID" className="input h-12 rounded-xl font-mono" required />
-            <button disabled={busy || utr.trim().length < 8} className="btn-store h-12 shrink-0 rounded-xl px-5 font-semibold disabled:opacity-50">I've paid</button>
+            <button disabled={busy || utr.trim().length < 8} className="sf-btn h-12 shrink-0 px-5 font-semibold disabled:opacity-50">I've paid</button>
           </div>
           {error && <p className="mt-2 text-sm text-bad">{error}</p>}
         </form>
@@ -99,7 +99,7 @@ export function OrderPayment(props: {
               setBusy(false);
             }
           }}
-          className="btn-store mt-4 h-12 w-full rounded-full font-semibold disabled:opacity-50 sm:w-auto sm:px-10"
+          className="sf-btn mt-4 h-12 w-full font-semibold disabled:opacity-50 sm:w-auto sm:px-10"
         >
           Pay {formatINR(props.total)} now
         </button>

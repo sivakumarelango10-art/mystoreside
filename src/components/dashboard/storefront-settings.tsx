@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, ImagePlus, Lock, Trash2 } from "lucide-react";
 import { api, uploadImage } from "@/lib/client";
+import { Wand2 } from "lucide-react";
 import { Button, Card, CardHeader, Field, Input, Select, Textarea } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
@@ -83,47 +85,19 @@ export function StorefrontSettings({ store, banners, canTheme, url }: { store: S
               </div>
               <Field label="Store name"><Input value={s.name} onChange={set("name")} maxLength={60} /></Field>
               <Field label="Tagline" hint="One line under your name, e.g. 'Handmade jhumkas from Jaipur'"><Input value={s.tagline} onChange={set("tagline")} maxLength={120} /></Field>
-              <Field label="Announcement bar" hint="Shows at the top of every page. Leave empty to hide."><Input value={s.announcement} onChange={set("announcement")} placeholder="Free shipping above ₹999 · COD available" maxLength={160} /></Field>
               <Field label="About your store"><Textarea value={s.about} onChange={set("about")} rows={4} maxLength={2000} /></Field>
-              <Button variant="brand" loading={busy} onClick={() => save(["name", "tagline", "announcement", "about", "logoUrl"])}>Save brand</Button>
+              <Button variant="brand" loading={busy} onClick={() => save(["name", "tagline", "about", "logoUrl"])}>Save brand</Button>
             </div>
           </Card>
-          <Card>
-            <CardHeader title="Theme" description={canTheme ? undefined : "Brand colour is free. Fonts, layout and accent are on Growth."} />
-            <div className="space-y-5 p-5">
-              <Field label="Brand colour">
-                <div className="flex flex-wrap items-center gap-2">
-                  {SWATCHES.map((c) => (
-                    <button key={c} type="button" onClick={() => setS((x) => ({ ...x, themeColor: c }))} className={cn("size-8 rounded-full ring-offset-2", s.themeColor.toLowerCase() === c.toLowerCase() && "ring-2 ring-ink")} style={{ background: c }} aria-label={c} />
-                  ))}
-                  <input type="color" value={s.themeColor} onChange={set("themeColor")} className="size-8 cursor-pointer rounded-full border border-line" aria-label="Custom colour" />
-                </div>
-              </Field>
-              <fieldset disabled={!canTheme} className={cn("space-y-4", !canTheme && "opacity-50")}>
-                {!canTheme && <div className="flex items-center gap-1.5 text-xs font-semibold text-muted"><Lock className="size-3.5" /> Growth plan</div>}
-                <Field label="Accent colour (footer, headings)">
-                  <input type="color" value={s.accentColor} onChange={set("accentColor")} className="h-9 w-16 cursor-pointer rounded-lg border border-line" />
-                </Field>
-                <Field label="Font style">
-                  <Select value={s.fontStyle} onChange={set("fontStyle")}>
-                    <option value="modern">Modern — clean sans-serif</option>
-                    <option value="classic">Classic — elegant serif</option>
-                    <option value="playful">Playful — rounded</option>
-                  </Select>
-                </Field>
-                <Field label="Product layout">
-                  <Select value={s.layout} onChange={set("layout")}>
-                    <option value="grid">Grid — two per row on phones</option>
-                    <option value="list">Large — one per row on phones</option>
-                  </Select>
-                </Field>
-              </fieldset>
-              <div className="rounded-2xl p-4 text-white" style={{ background: s.accentColor }}>
-                <div className="text-xs opacity-70">Preview</div>
-                <div className="mt-1 font-semibold">{s.name}</div>
-                <button type="button" className="mt-3 rounded-full px-4 py-2 text-sm font-semibold" style={{ background: s.themeColor }}>Add to cart</button>
-              </div>
-              <Button variant="brand" loading={busy} onClick={() => save(canTheme ? ["themeColor", "accentColor", "fontStyle", "layout"] : ["themeColor"])}>Save theme</Button>
+          <Card className="relative overflow-hidden bg-moss text-cream">
+            <div className="pointer-events-none absolute -right-16 -bottom-20 size-64 rounded-full bg-brand/30 blur-3xl" />
+            <div className="relative flex h-full flex-col p-6">
+              <Wand2 className="size-6 text-marigold" />
+              <h2 className="mt-4 font-display text-2xl font-semibold">Design your store visually</h2>
+              <p className="mt-2 text-sm text-cream/70">Colours, fonts, templates, homepage sections, pop-ups and more live in the store builder, with a live preview on phone and desktop.</p>
+              <Link href="/builder" className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.97]">
+                <Wand2 className="size-4" /> Open store builder
+              </Link>
             </div>
           </Card>
         </div>

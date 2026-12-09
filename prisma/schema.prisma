@@ -137,6 +137,10 @@ model Store {
   fontStyle    String  @default("modern") // modern | classic | playful
   layout       String  @default("grid") // grid | list
   announcement String?
+  /// Visual builder theme (see src/lib/theme). Draft is edited live; published is what buyers see.
+  themeDraft       Json?
+  themePublished   Json?
+  themePublishedAt DateTime?
 
   // Contact & social
   whatsapp  String?
@@ -195,6 +199,7 @@ model Store {
   carts         Cart[]
   events        StoreEvent[]
   notifications Notification[]
+  media         MediaAsset[]
   weightSlabs   WeightSlab[]
   invoices      BillingInvoice[]
   tickets       SupportTicket[]
@@ -474,4 +479,18 @@ model TicketMessage {
   fromStaff Boolean       @default(false)
   body      String
   createdAt DateTime      @default(now())
+}
+
+/// Images a merchant has uploaded, reusable across products, banners and the store builder.
+model MediaAsset {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  url       String
+  name      String
+  size      Int
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([storeId, createdAt])
 }

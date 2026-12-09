@@ -75,7 +75,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-line bg-paper text-left text-xs uppercase tracking-wider text-muted">
+              <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Product</th>
                   <th className="px-3 py-3 font-semibold">Price</th>

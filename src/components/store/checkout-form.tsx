@@ -110,7 +110,7 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <h1 className="font-store text-2xl font-bold">Your cart is empty</h1>
-        <Link href={base} className="btn-store mt-6 inline-flex h-12 items-center rounded-full px-8 font-semibold">Browse products</Link>
+        <Link href={base} className="sf-btn mt-6 inline-flex h-12 items-center px-8 font-semibold">Browse products</Link>
       </div>
     );
   }
@@ -216,7 +216,7 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
             <div className="flex justify-between border-t border-black/10 pt-3 text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatINR(quote?.total ?? cart.subtotal)}</dd></div>
           </dl>
           {formError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-bad">{formError}</p>}
-          <button type="submit" disabled={placing || loading || methods.length === 0} className="btn-store flex h-13 w-full items-center justify-center gap-2 rounded-full text-base font-semibold disabled:opacity-50">
+          <button type="submit" disabled={placing || loading || methods.length === 0} className="sf-btn flex h-13 w-full items-center justify-center gap-2 text-base font-semibold disabled:opacity-50">
             {placing && <span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent" />}
             {method === "COD" ? "Place order" : `Pay ${formatINR(quote?.total ?? cart.subtotal)}`}
           </button>

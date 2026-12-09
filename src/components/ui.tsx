@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "brand" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
   primary: "bg-ink text-white hover:bg-ink-2",
-  brand: "bg-brand text-white hover:bg-brand-dark",
+  brand: "bg-brand text-white hover:bg-brand-dark hover:shadow-[0_8px_20px_-8px_rgb(232_89_12/0.6)]",
   secondary: "bg-white text-ink border border-line hover:border-ink/40",
   ghost: "text-ink-2 hover:bg-sand",
   danger: "bg-white text-bad border border-bad/30 hover:bg-red-50",
@@ -15,7 +15,7 @@ const sizes = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-12 px-6 
 
 export function buttonClass(variant: Variant = "primary", size: keyof typeof sizes = "md", extra?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,color,border-color,transform,box-shadow] duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
     variants[variant],
     sizes[size],
     extra,
@@ -179,7 +179,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="card p-5">
-      <div className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</div>
+      <div className="text-sm font-medium text-muted">{label}</div>
       <div className="h-display mt-2 text-3xl tabular-nums">{value}</div>
       {sub && <div className="mt-1 text-xs text-muted">{sub}</div>}
     </div>

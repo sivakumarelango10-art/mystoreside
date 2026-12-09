@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { PLANS } from "@/lib/plans";
 import { Badge, Card, CardHeader, Logo, Stat } from "@/components/ui";
+import { CountUp, Reveal } from "@/components/motion";
 import { AdminStoreControls } from "@/components/admin-store-controls";
 import { SupportCenter } from "@/components/support-center";
 import { formatDate, cn } from "@/lib/utils";
@@ -28,18 +29,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="flex h-14 items-center gap-4 border-b border-line bg-white px-6">
-        <Logo />
-        <Badge tone="warn">Platform admin</Badge>
-        <Link href="/dashboard" className="ml-auto text-sm font-semibold text-ink-2">Back to my store</Link>
+      <header className="relative overflow-hidden bg-moss text-cream">
+        <div className="pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-brand/25 blur-3xl" />
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
+          <Logo light />
+          <span className="rounded-full bg-marigold px-2.5 py-0.5 text-xs font-semibold text-ink">Platform admin</span>
+          <Link href="/dashboard" className="ml-auto text-sm font-semibold text-cream/80 hover:text-cream">Back to my store</Link>
+        </div>
+        <Reveal className="relative mx-auto max-w-6xl px-6 pt-6 pb-10">
+          <h1 className="h-display text-4xl">Platform overview</h1>
+          <p className="mt-2 text-cream/65">Every store, plan and order on Storehub.</p>
+        </Reveal>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-          <Stat label="Merchants" value={users} />
-          <Stat label="Stores" value={stores} sub={`${paid} paying`} />
-          <Stat label="MRR" value={formatINR(mrr)} />
-          <Stat label="GMV · 30d" value={formatINR(gmv._sum.total ?? 0)} sub={`${gmv._count} orders`} />
-          <Stat label="Open tickets" value={openTickets} />
+          <Stat label="Merchants" value={<CountUp value={users} />} />
+          <Stat label="Stores" value={<CountUp value={stores} />} sub={`${paid} paying`} />
+          <Stat label="Monthly recurring revenue" value={<CountUp value={mrr} kind="inr" />} />
+          <Stat label="Sales, last 30 days" value={<CountUp value={gmv._sum.total ?? 0} kind="inr" />} sub={`${gmv._count} orders`} />
+          <Stat label="Open tickets" value={<CountUp value={openTickets} />} />
         </div>
         <div className="flex gap-1 rounded-full bg-sand p-1 text-sm w-fit">
           {[["stores", "Stores"], ["tickets", "Support tickets"]].map(([k, l]) => (
@@ -64,7 +72,7 @@ async function Stores({ q }: { q?: string }) {
       <CardHeader title="Stores" action={<form><input name="q" defaultValue={q} placeholder="Search" className="input h-9 w-56" /><input type="hidden" name="tab" value="stores" /></form>} />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-paper text-left text-xs uppercase tracking-wider text-muted">
+          <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
             <tr><th className="px-5 py-3">Store</th><th className="px-3 py-3">Owner</th><th className="px-3 py-3">Products</th><th className="px-3 py-3">Orders</th><th className="px-3 py-3">Created</th><th className="px-5 py-3">Plan & status</th></tr>
           </thead>
           <tbody className="divide-y divide-line">

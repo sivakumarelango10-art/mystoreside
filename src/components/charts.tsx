@@ -19,7 +19,7 @@ export function RevenueBars({ data, height = 180 }: { data: { date: string; reve
           {data.map((d, i) => {
             const h = (d.revenue / max) * (height - 24);
             return (
-              <rect key={d.date} x={i * w + w * 0.18} width={w * 0.64} y={height - 20 - h} height={Math.max(h, d.revenue ? 1 : 0)} rx="0.6" fill="#e8590c">
+              <rect key={d.date} className="chart-bar" style={{ animationDelay: `${i * 18}ms` }} x={i * w + w * 0.18} width={w * 0.64} y={height - 20 - h} height={Math.max(h, d.revenue ? 1 : 0)} rx="0.6" fill="#e8590c">
                 <title>{`${new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${formatINR(d.revenue)} · ${d.orders} order${d.orders === 1 ? "" : "s"}`}</title>
               </rect>
             );
@@ -56,7 +56,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
               </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-sand">
-              <div className="h-full rounded-full bg-moss" style={{ width: `${(s.value / max) * 100}%` }} />
+              <div className="chart-fill h-full rounded-full bg-moss" style={{ width: `${(s.value / max) * 100}%`, animationDelay: `${i * 90}ms` }} />
             </div>
           </div>
         );
@@ -78,7 +78,7 @@ export function ShareBars({ rows, format = "inr" }: { rows: { name: string; valu
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-sand">
-            <div className="h-full rounded-full bg-brand" style={{ width: `${(r.value / total) * 100}%` }} />
+            <div className="chart-fill h-full rounded-full bg-brand" style={{ width: `${(r.value / total) * 100}%` }} />
           </div>
         </div>
       ))}

@@ -6,6 +6,7 @@ import { storeAnalytics } from "@/lib/analytics";
 import { formatINR } from "@/lib/money";
 import { storeUrl } from "@/lib/storefront";
 import { Badge, Card, CardHeader, LinkButton, Stat, statusTone } from "@/components/ui";
+import { CountUp } from "@/components/motion";
 import { RevenueBars } from "@/components/charts";
 import { ORDER_STATUS_LABEL, timeAgo, whatsappLink } from "@/lib/utils";
 import { CopyButton } from "@/components/copy-button";
@@ -83,10 +84,10 @@ export default async function DashboardHome() {
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Revenue · 30d" value={formatINR(a.revenue)} sub={`Avg order ${formatINR(a.aov)}`} />
-        <Stat label="Orders · 30d" value={a.orders} sub={plan.ordersPerMonth === Infinity ? `${monthOrders} this month` : `${monthOrders} / ${plan.ordersPerMonth} this month`} />
-        <Stat label="Visitors · 30d" value={a.visitors.toLocaleString("en-IN")} sub="Unique shoppers" />
-        <Stat label="Conversion" value={`${a.conversion.toFixed(1)}%`} sub="Visitors who ordered" />
+        <Stat label="Revenue, last 30 days" value={<CountUp value={a.revenue} kind="inr" />} sub={`Avg order ${formatINR(a.aov)}`} />
+        <Stat label="Orders, last 30 days" value={<CountUp value={a.orders} />} sub={plan.ordersPerMonth === Infinity ? `${monthOrders} this month` : `${monthOrders} / ${plan.ordersPerMonth} this month`} />
+        <Stat label="Visitors, last 30 days" value={<CountUp value={a.visitors} />} sub="Unique shoppers" />
+        <Stat label="Conversion" value={<CountUp value={a.conversion} kind="pct" />} sub="Visitors who ordered" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
@@ -114,7 +115,7 @@ export default async function DashboardHome() {
             </div>
             {lowStock.length > 0 && (
               <div>
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Running low</div>
+                <div className="mb-2 text-sm font-medium text-muted">Running low</div>
                 <ul className="space-y-1.5">
                   {lowStock.map((p) => (
                     <li key={p.id} className="flex justify-between text-sm">

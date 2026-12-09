@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Check, MessageCircle, Minus, Plus } from "lucide-react";
 import { useCart, track } from "./cart";
 import { formatINR } from "@/lib/money";
 import { cn, whatsappLink } from "@/lib/utils";
+import { useOptionalStoreTheme } from "./theme-context";
 
 type P = {
   id: string; slug: string; name: string; price: number; compareAtPrice: number | null; stock: number; trackStock: boolean; image: string | null;
@@ -19,6 +21,15 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [needOption, setNeedOption] = useState(false);
+  const stickyEnabled = useOptionalStoreTheme()?.theme.product.stickyBar ?? true;
+  const mainCta = useRef<HTMLDivElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    if (!stickyEnabled || !mainCta.current) return;
+    const io = new IntersectionObserver(([e]) => setShowSticky(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(mainCta.current);
+    return () => io.disconnect();
+  }, [stickyEnabled]);
 
   const variant = p.variants.find((v) => v.id === variantId) ?? null;
   const price = variant?.price ?? p.price;
@@ -29,30 +40,31 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
   function add(go: boolean) {
     if (p.variants.length && !variant) return setNeedOption(true);
     cart.add({ productId: p.id, variantId, quantity: Math.min(qty, available), name: p.name, variantName: variant?.name ?? null, price, imageUrl: p.image, slug: p.slug });
-    track(cart.slug, "ADD_TO_CART", cart.visitorId, cart.source, p.id);
+    if (!cart.preview) track(cart.slug, "ADD_TO_CART", cart.visitorId, cart.source, p.id);
     if (go) router.push(`${base}/checkout`);
     else {
       setAdded(true);
       setTimeout(() => setAdded(false), 2200);
+      cart.setDrawerOpen(true);
     }
   }
 
   return (
     <div className="mt-4">
       <div className="flex items-baseline gap-3">
-        <span className="text-2xl font-semibold">{formatINR(price)}</span>
+        <motion.span key={price} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-semibold tabular-nums">{formatINR(price)}</motion.span>
         {off > 0 && (
           <>
-            <span className="text-muted line-through">{formatINR(p.compareAtPrice!)}</span>
+            <span className="sf-muted line-through">{formatINR(p.compareAtPrice!)}</span>
             <span className="text-sp text-sm font-bold">{off}% off</span>
           </>
         )}
       </div>
-      <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
+      <p className="sf-muted mt-1 text-xs">Inclusive of all taxes</p>
 
       {p.variants.length > 0 && (
         <div className="mt-6">
-          <div className={cn("mb-2 text-sm font-semibold", needOption && "text-bad")}>{needOption ? `Choose a ${p.optionName?.toLowerCase() ?? "option"}` : p.optionName ?? "Option"}{variant && <span className="font-normal text-muted"> · {variant.name}</span>}</div>
+          <div className={cn("mb-2 text-sm font-semibold", needOption && "text-bad")}>{needOption ? `Choose a ${p.optionName?.toLowerCase() ?? "option"}` : p.optionName ?? "Option"}{variant && <span className="sf-muted font-normal">: {variant.name}</span>}</div>
           <div className="flex flex-wrap gap-2">
             {p.variants.map((v) => {
               const out = p.trackStock && v.stock <= 0;
@@ -62,12 +74,13 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
                   disabled={out}
                   onClick={() => { setVariantId(v.id); setNeedOption(false); setQty(1); }}
                   className={cn(
-                    "min-w-12 rounded-xl border px-4 py-2.5 text-sm font-medium transition",
-                    v.id === variantId ? "border-black bg-black text-white" : "border-black/15 hover:border-black/40",
-                    out && "cursor-not-allowed border-dashed text-muted line-through opacity-60",
+                    "sf-r-sm relative min-w-12 border px-4 py-2.5 text-sm font-medium transition",
+                    v.id === variantId ? "border-transparent text-[var(--sf-bg)]" : "border-[var(--sf-line)] hover:border-[var(--sf-text)]",
+                    out && "cursor-not-allowed border-dashed line-through opacity-50",
                   )}
                 >
-                  {v.name}
+                  {v.id === variantId && <motion.span layoutId="variant-pill" className="sf-r-sm absolute inset-0 bg-[var(--sf-text)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  <span className="relative">{v.name}</span>
                 </button>
               );
             })}
@@ -77,17 +90,21 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
 
       {!soldOut && p.trackStock && available > 0 && available <= 5 && <p className="text-sp mt-4 text-sm font-semibold">Only {available} left</p>}
 
-      <div className="mt-6 flex items-center gap-3">
-        <div className="flex h-12 items-center rounded-full border border-black/15">
+      <div ref={mainCta} className="mt-6 flex items-center gap-3">
+        <div className="sf-line flex h-12 items-center rounded-full border">
           <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-12 place-items-center" aria-label="Decrease"><Minus className="size-4" /></button>
-          <span className="w-6 text-center font-semibold tabular-nums">{qty}</span>
+          <motion.span key={qty} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-6 text-center font-semibold tabular-nums">{qty}</motion.span>
           <button onClick={() => setQty((q) => Math.min(available || 1, q + 1))} className="grid size-12 place-items-center" aria-label="Increase"><Plus className="size-4" /></button>
         </div>
-        <button disabled={soldOut} onClick={() => add(false)} className="h-12 flex-1 rounded-full border-2 border-black font-semibold transition hover:bg-black hover:text-white disabled:opacity-40">
-          {added ? <span className="inline-flex items-center gap-1.5"><Check className="size-4" /> Added</span> : soldOut ? "Sold out" : "Add to cart"}
+        <button disabled={soldOut} onClick={() => add(false)} className="sf-btn-ghost h-12 flex-1 overflow-hidden text-[15px] disabled:opacity-40">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={added ? "a" : "b"} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={{ duration: 0.18 }} className="inline-flex items-center gap-1.5">
+              {added ? <><Check className="size-4" /> Added</> : soldOut ? "Sold out" : "Add to cart"}
+            </motion.span>
+          </AnimatePresence>
         </button>
       </div>
-      <button disabled={soldOut} onClick={() => add(true)} className="btn-store mt-3 h-12 w-full rounded-full font-semibold transition disabled:opacity-40">
+      <button disabled={soldOut} onClick={() => add(true)} className="sf-btn mt-3 h-12 w-full text-[15px] disabled:opacity-40">
         Buy now
       </button>
       {whatsapp && (
@@ -96,9 +113,25 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
           <MessageCircle className="size-4" /> Ask on WhatsApp
         </a>
       )}
-      {added && (
-        <button onClick={() => router.push(`${base}/cart`)} className="mt-3 w-full text-center text-sm font-semibold underline underline-offset-4">View cart ({cart.count})</button>
-      )}
+      <AnimatePresence>
+        {showSticky && !soldOut && (
+          <motion.div
+            initial={{ y: "110%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "110%" }}
+            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            className="sf-line fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t px-4 py-3 shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur-xl"
+            style={{ backgroundColor: "color-mix(in srgb, var(--sf-bg) 92%, transparent)" }}
+          >
+            {p.image && <img src={p.image} alt="" className="sf-r-sm size-11 object-cover max-sm:hidden" />}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{p.name}{variant ? `, ${variant.name}` : ""}</p>
+              <p className="text-sm font-semibold tabular-nums">{formatINR(price)}</p>
+            </div>
+            <button onClick={() => add(false)} className="sf-btn h-11 shrink-0 px-6 text-sm">{added ? "Added" : "Add to cart"}</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

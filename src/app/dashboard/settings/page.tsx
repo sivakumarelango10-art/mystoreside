@@ -14,14 +14,14 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" />
       <Link href="/dashboard/settings/billing" className="card flex items-center gap-4 p-5 hover:border-ink/30">
         <div className="flex-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-muted">Plan</div>
+          <div className="text-sm font-medium text-muted">Plan</div>
           <div className="mt-0.5 font-semibold">{PLANS[store.plan].name}{store.planRenewsAt && <span className="font-normal text-muted"> · renews {store.planRenewsAt.toLocaleDateString("en-IN")}</span>}</div>
         </div>
         <span className="text-sm font-semibold text-brand">Plans & billing</span>
         <ArrowRight className="size-4 text-brand" />
       </Link>
       <Card className="p-5 text-sm">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted">Store link</div>
+        <div className="text-sm font-medium text-muted">Store link</div>
         <p className="mt-1">Your store slug is <code className="rounded bg-sand px-1.5">{store.slug}</code>. To keep shared links working, contact support to change it.</p>
       </Card>
       <AccountSettings user={{ name: user.name, email: user.email, phone: user.phone ?? "" }} />

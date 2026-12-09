@@ -4,9 +4,12 @@
   --color-ink: #17140f;
   --color-ink-2: #3b362e;
   --color-muted: #776f63;
-  --color-paper: #fbf8f3;
-  --color-sand: #f3ede3;
-  --color-line: #e7e0d4;
+  --color-paper: #fcfbf8;
+  --color-sand: #f2efe9;
+  --color-line: #e6e1d8;
+  --color-marigold: #f5b400;
+  --color-mint: #d9f0e3;
+  --color-cream: #f6efe6;
   --color-brand: #e8590c;
   --color-brand-dark: #c2470a;
   --color-brand-soft: #fdeadf;
@@ -54,6 +57,13 @@
     background: white;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-2xl);
+    box-shadow: 0 1px 0 rgb(23 20 15 / 0.03), 0 8px 24px -18px rgb(23 20 15 / 0.18);
+  }
+  /* Awning scallops from the Storehub mark, used as the brand's section edge. */
+  .scallop {
+    --scallop: var(--color-moss);
+    height: 14px;
+    background: radial-gradient(circle at 12px 0, var(--scallop) 11.5px, transparent 12px) 0 0 / 24px 14px repeat-x;
   }
   .input {
     width: 100%;
@@ -85,23 +95,175 @@
   }
 }
 
-/* Storefront theme — values injected per store */
-.store {
-  --sp: var(--store-primary, #e8590c);
-  --sa: var(--store-accent, #1f2a24);
+/* ───────── Storefront: every value comes from the store's theme (see src/lib/theme/css.ts) ───────── */
+.sf {
+  --sp: var(--sf-primary, #e8590c);
+  --sa: var(--sf-accent, #1f2a24);
+  background-color: var(--sf-bg, #fff);
+  color: var(--sf-text, #1a1a1a);
+  font-family: var(--sf-font-body, var(--font-sans));
+  position: relative;
+  isolation: isolate;
 }
-.store .btn-store {
-  background: var(--sp);
-  color: white;
+.sf[data-bg="grain"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.store .btn-store:hover {
-  filter: brightness(0.93);
+.sf .sf-h,
+.sf .font-store {
+  font-family: var(--sf-font-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
-.store .text-sp {
-  color: var(--sp);
+.sf .sf-muted {
+  color: var(--sf-muted);
 }
-.store .bg-sa {
-  background: var(--sa);
+.sf .sf-line {
+  border-color: var(--sf-line);
+}
+.sf .sf-surface {
+  background-color: var(--sf-surface);
+}
+.sf .sf-accent {
+  background-color: var(--sf-accent);
+  color: var(--sf-on-accent);
+}
+.sf .sf-primary {
+  background-color: var(--sf-primary);
+  color: var(--sf-on-primary);
+}
+.sf .sf-r {
+  border-radius: var(--sf-radius);
+}
+.sf .sf-r-sm {
+  border-radius: var(--sf-radius-sm);
+}
+.sf .sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+  border-radius: var(--sf-btn-radius);
+  font-weight: 600;
+  transition: transform 0.18s ease, filter 0.18s ease, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.sf .sf-btn:hover {
+  filter: brightness(0.94);
+}
+.sf .sf-btn:active {
+  transform: scale(0.97);
+}
+.sf[data-buttons="outline"] .sf-btn {
+  background: transparent;
+  color: var(--sf-primary);
+  box-shadow: inset 0 0 0 1.5px var(--sf-primary);
+}
+.sf[data-buttons="outline"] .sf-btn:hover {
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+  filter: none;
+}
+.sf .sf-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--sf-btn-radius);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--sf-line);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.sf .sf-btn-ghost:hover {
+  box-shadow: inset 0 0 0 1.5px var(--sf-text);
+}
+.sf .text-sp {
+  color: var(--sf-primary);
+}
+.sf .bg-sa {
+  background: var(--sf-accent);
+  color: var(--sf-on-accent);
+}
+.sf .sf-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sf .sf-link:hover {
+  background-size: 100% 1.5px;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 30s) linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.chart-bar:hover {
+  fill: var(--color-moss);
+}
+.chart-fill {
+  transform-origin: left;
+  animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.05) 25%, rgb(0 0 0 / 0.09) 37%, rgb(0 0 0 / 0.05) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .skeleton,
+  .chart-bar,
+  .chart-fill {
+    animation: none;
+  }
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @media print {

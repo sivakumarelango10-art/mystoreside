@@ -1,6 +1,6 @@
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
-import { put } from "@vercel/blob";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { del, put } from "@vercel/blob";
 import path from "node:path";
 import { randomToken } from "./crypto";
 import { env } from "./env";
@@ -43,6 +43,19 @@ export async function saveImage(storeId: string, file: File) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), buf);
   return `/uploads/${storeId}/${name}`;
+}
+
+/** Deletes a stored image if it belongs to this store. Missing files are ignored. */
+export async function deleteImage(storeId: string, url: string) {
+  try {
+    if (url.startsWith("https://") && process.env.BLOB_READ_WRITE_TOKEN && url.includes(`/stores/${storeId}/`)) await del(url);
+    else if (url.startsWith(`/uploads/${storeId}/`)) {
+      const full = resolveUpload(url.slice("/uploads/".length).split("/"));
+      if (full) await unlink(full);
+    }
+  } catch {
+    // already gone
+  }
 }
 
 export function resolveUpload(parts: string[]) {

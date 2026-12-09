@@ -20,7 +20,8 @@ const ROWS: [string, (p: (typeof PLANS)[keyof typeof PLANS]) => string | boolean
   ["Bulk CSV import", (p) => p.csvImport],
   ["Weight-based shipping", (p) => p.weightShipping],
   ["Full analytics (funnel, channels, 90 days)", (p) => p.advancedAnalytics],
-  ["Fonts, layout & accent colour", (p) => p.themeCustomization],
+  ["Visual store builder, 5 templates, media library", () => true],
+  ["Sale countdowns, pop-ups and custom CSS", (p) => p.themeCustomization],
   ["Commission on sales", () => "0%"],
 ];
 

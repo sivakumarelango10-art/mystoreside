@@ -22,10 +22,13 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
+    "@dnd-kit/helpers": "^0.5.3",
+    "@dnd-kit/react": "^0.5.3",
     "@prisma/client": "^6.0.0",
     "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.2",
     "lucide-react": "^0.460.0",
+    "motion": "^15.0.2",
     "next": "^15.5.0",
     "nodemailer": "^6.9.16",
     "papaparse": "^5.4.1",
