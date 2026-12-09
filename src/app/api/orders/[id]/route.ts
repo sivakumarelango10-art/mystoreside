@@ -1,3 +1,4 @@
+import { onOrderDelivered, onOrderReversed } from "@/lib/loyalty";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { ApiError, ok, parseBody, route } from "@/lib/api";
@@ -59,6 +60,8 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   if (events.length) await db.orderEvent.createMany({ data: events.map((message) => ({ orderId: id, message })) });
 
   if (cancelling) await restockOrder(id);
+  if (input.status === "DELIVERED" && order.status !== "DELIVERED") await onOrderDelivered(id);
+  if (cancelling || (paymentStatus === "REFUNDED" && order.paymentStatus !== "REFUNDED")) await onOrderReversed(id);
   if (events.length) await audit({ storeId: store.id, actorId: user.id, actorEmail: user.email, action: cancelling ? "order.cancel" : "order.update", target: `#${order.number}`, meta: { changes: events } });
 
   if (order.email && input.status && input.status !== order.status && ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].includes(input.status)) {

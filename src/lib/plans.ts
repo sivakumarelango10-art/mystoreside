@@ -11,6 +11,8 @@ export type PlanLimits = {
   categories: number;
   photosPerProduct: number;
   aiCredits: number;
+  /** Campaign emails a month. */
+  emailsPerMonth: number;
   coupons: boolean;
   csvImport: boolean;
   weightShipping: boolean;
@@ -32,6 +34,7 @@ export const PLANS: Record<Plan, PlanLimits> = {
     categories: 2,
     photosPerProduct: 4,
     aiCredits: 3,
+    emailsPerMonth: 500,
     coupons: false,
     csvImport: false,
     weightShipping: false,
@@ -58,6 +61,7 @@ export const PLANS: Record<Plan, PlanLimits> = {
     categories: Infinity,
     photosPerProduct: 8,
     aiCredits: 60,
+    emailsPerMonth: 5_000,
     coupons: true,
     csvImport: true,
     weightShipping: true,
@@ -85,6 +89,7 @@ export const PLANS: Record<Plan, PlanLimits> = {
     categories: Infinity,
     photosPerProduct: 12,
     aiCredits: 200,
+    emailsPerMonth: 50_000,
     coupons: true,
     csvImport: true,
     weightShipping: true,

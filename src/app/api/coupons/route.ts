@@ -6,7 +6,7 @@ import { PLANS } from "@/lib/plans";
 
 export const GET = route(async () => {
   const { store } = await apiStore();
-  const coupons = await db.coupon.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" } });
+  const coupons = await db.coupon.findMany({ where: { storeId: store.id, referrerId: null, customerId: null }, orderBy: { createdAt: "desc" } });
   return ok({ coupons });
 });
 

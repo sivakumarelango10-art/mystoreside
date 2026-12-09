@@ -7,6 +7,9 @@ import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, cn, formatDate, whatsappLink } from "@/lib/utils";
 import { OrderPayment } from "@/components/store/order-payment";
 import { ReviewForm } from "@/components/store/review-form";
+import { RewardsCard } from "@/components/store/rewards-card";
+import { pointsFor } from "@/lib/loyalty-rules";
+import { storeUrl } from "@/lib/storefront";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +19,7 @@ const STEPS = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] as 
 export default async function OrderStatusPage({ params, searchParams }: { params: Promise<{ slug: string; token: string }>; searchParams: Promise<{ new?: string }> }) {
   const { slug, token } = await params;
   const isNew = (await searchParams).new === "1";
-  const order = await db.order.findUnique({ where: { publicToken: token }, include: { items: true, store: true } });
+  const order = await db.order.findUnique({ where: { publicToken: token }, include: { items: true, store: true, customer: { select: { id: true, points: true } } } });
   if (!order || order.store.slug !== slug) notFound();
   const store = order.store;
   const base = `/s/${store.slug}`;
@@ -26,6 +29,8 @@ export default async function OrderStatusPage({ params, searchParams }: { params
     const link = `upi://pay?${new URLSearchParams({ pa: store.upiId, pn: store.upiName ?? store.name, am: (order.total / 100).toFixed(2), cu: "INR", tn: `${store.name} order ${order.number}`.slice(0, 50) })}`;
     upi = { link, qr: await QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#111111", light: "#ffffff" } }) };
   }
+  const myCoupons = order.customer ? (await db.coupon.findMany({ where: { storeId: store.id, customerId: order.customer.id, active: true, expiresAt: { gt: new Date() } }, select: { code: true, value: true, usedCount: true, usageLimit: true }, orderBy: { createdAt: "desc" } })).filter((c) => c.usedCount < (c.usageLimit ?? 1)) : [];
+  const refCode = store.referralEnabled && order.customer ? await db.coupon.findFirst({ where: { storeId: store.id, referrerId: order.customer.id }, select: { code: true } }) : null;
   const stepIndex = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   // Delivered orders can review each product once.
   const reviewed = order.status === "DELIVERED" ? await db.review.findMany({ where: { orderId: order.id }, select: { productId: true } }) : [];
@@ -118,6 +123,23 @@ export default async function OrderStatusPage({ params, searchParams }: { params
       </div>
 
       <ReviewForm token={order.publicToken} items={reviewable} defaultName={order.customerName} />
+
+      {order.customer && (store.loyaltyEnabled || store.referralEnabled) && (
+        <RewardsCard
+          token={order.publicToken}
+          coupons={myCoupons.map((c) => ({ code: c.code, value: c.value }))}
+          storeName={store.name}
+          shopUrl={storeUrl(store.slug)}
+          loyalty={store.loyaltyEnabled ? {
+            points: order.customer.points,
+            pointValue: store.loyaltyPointValue,
+            minRedeem: store.loyaltyMinRedeem,
+            earnPer100: store.loyaltyEarnPer100,
+            pending: order.status === "DELIVERED" || order.status === "CANCELLED" ? 0 : pointsFor(order.subtotal - order.discount, store.loyaltyEarnPer100),
+          } : null}
+          referral={store.referralEnabled ? { percent: store.referralPercent, reward: store.referralReward, code: refCode?.code ?? null } : null}
+        />
+      )}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         {store.whatsapp && (

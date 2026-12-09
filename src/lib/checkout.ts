@@ -224,6 +224,14 @@ export async function placeOrder(store: Store, input: PlaceOrderInput) {
         throw new ApiError(409, quote.issues[0] ?? "Some items changed. Please review your cart.", { quote });
       }
       if (input.couponCode && quote.couponError) throw new ApiError(400, quote.couponError);
+      if (quote.couponCode) {
+        // Referral and points coupons carry rules that need the buyer's phone, which only checkout has.
+        const c = await tx.coupon.findUnique({ where: { storeId_code: { storeId: store.id, code: quote.couponCode } } });
+        const buyer = await tx.customer.findUnique({ where: { storeId_phone: { storeId: store.id, phone: input.phone } }, select: { id: true, orderCount: true } });
+        if (c?.firstOrderOnly && (buyer?.orderCount ?? 0) > 0) throw new ApiError(400, "This code is for first orders only.");
+        if (c?.referrerId && buyer?.id === c.referrerId) throw new ApiError(400, "You can't use your own referral code. Share it with a friend!");
+        if (c?.customerId && buyer?.id !== c.customerId) throw new ApiError(400, "This reward code belongs to another customer.");
+      }
 
       // Reserve stock with conditional decrements — safe under concurrent checkouts.
       for (const l of quote.lines) {

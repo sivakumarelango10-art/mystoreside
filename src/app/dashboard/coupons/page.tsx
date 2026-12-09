@@ -10,7 +10,7 @@ export const metadata = { title: "Coupons" };
 export default async function CouponsPage() {
   const { store } = await requireStore();
   const allowed = PLANS[store.plan].coupons;
-  const coupons = await db.coupon.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" } });
+  const coupons = await db.coupon.findMany({ where: { storeId: store.id, referrerId: null, customerId: null }, orderBy: { createdAt: "desc" } });
   return (
     <div className="max-w-4xl">
       <PageHeader title="Coupons" description="Codes buyers type at checkout. Share them in stories and broadcasts." />
