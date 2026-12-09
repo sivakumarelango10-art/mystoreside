@@ -11,3 +11,7 @@ next-env.d.ts
 .claude/
 .playwright-mcp/
 .vercel
+
+.vercel
+.env*
+!.env.example
