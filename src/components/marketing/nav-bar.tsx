@@ -30,12 +30,12 @@ export function NavBar({ dashboardHref }: { dashboardHref: string | null }) {
     <header className={cn("sticky top-0 z-40 transition-colors duration-300", dark ? "bg-transparent" : "border-b border-line/70 bg-paper/85 backdrop-blur-xl")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
         <Link href="/" aria-label="Storehub home"><Logo light={dark} /></Link>
-        <nav className={cn("hidden items-center gap-1 text-sm font-medium md:flex", dark ? "text-cream/80" : "text-ink-2")}>
+        <nav className={cn("hidden items-center gap-1 text-sm font-medium md:flex", dark ? "text-mist/80" : "text-ink-2")}>
           {LINKS.map(([href, label]) => {
             const on = href === path;
             return (
-              <Link key={href} href={href} className={cn("relative rounded-full px-3 py-1.5 transition", dark ? "hover:text-cream" : "hover:text-ink")}>
-                {on && <motion.span layoutId="mk-nav" className={cn("absolute inset-0 rounded-full", dark ? "bg-cream/10" : "bg-sand")} />}
+              <Link key={href} href={href} className={cn("relative rounded-full px-3 py-1.5 transition", dark ? "hover:text-mist" : "hover:text-ink")}>
+                {on && <motion.span layoutId="mk-nav" className={cn("absolute inset-0 rounded-full", dark ? "bg-mist/10" : "bg-sand")} />}
                 <span className="relative">{label}</span>
               </Link>
             );
@@ -46,11 +46,11 @@ export function NavBar({ dashboardHref }: { dashboardHref: string | null }) {
             <LinkButton href={dashboardHref} size="sm" variant={dark ? "brand" : "primary"}>Go to dashboard</LinkButton>
           ) : (
             <>
-              <Link href="/login" className={cn("hidden px-3 text-sm font-semibold sm:block", dark ? "text-cream/85 hover:text-cream" : "text-ink-2 hover:text-ink")}>Log in</Link>
+              <Link href="/login" className={cn("hidden px-3 text-sm font-semibold sm:block", dark ? "text-mist/85 hover:text-mist" : "text-ink-2 hover:text-ink")}>Log in</Link>
               <LinkButton href="/signup" variant="brand" size="sm">Start free</LinkButton>
             </>
           )}
-          <button onClick={() => setOpen(!open)} className={cn("rounded-full p-2 md:hidden", dark ? "text-cream" : "text-ink")} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className={cn("rounded-full p-2 md:hidden", dark ? "text-mist" : "text-ink")} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>

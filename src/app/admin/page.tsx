@@ -29,16 +29,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="relative overflow-hidden bg-moss text-cream">
+      <header className="relative overflow-hidden bg-night text-mist">
         <div className="pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-brand/25 blur-3xl" />
         <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
           <Logo light />
-          <span className="rounded-full bg-marigold px-2.5 py-0.5 text-xs font-semibold text-ink">Platform admin</span>
-          <Link href="/dashboard" className="ml-auto text-sm font-semibold text-cream/80 hover:text-cream">Back to my store</Link>
+          <span className="rounded-full bg-haldi px-2.5 py-0.5 text-xs font-semibold text-ink">Platform admin</span>
+          <Link href="/dashboard" className="ml-auto text-sm font-semibold text-mist/80 hover:text-mist">Back to my store</Link>
         </div>
         <Reveal className="relative mx-auto max-w-6xl px-6 pt-6 pb-10">
           <h1 className="h-display text-4xl">Platform overview</h1>
-          <p className="mt-2 text-cream/65">Every store, plan and order on Storehub.</p>
+          <p className="mt-2 text-mist/65">Every store, plan and order on Storehub.</p>
         </Reveal>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">

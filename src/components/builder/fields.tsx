@@ -50,7 +50,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-moss" : "bg-line")}
+        className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-night" : "bg-line")}
       >
         <motion.span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow" animate={{ x: checked ? 20 : 0 }} transition={{ type: "spring", stiffness: 600, damping: 34 }} />
       </button>

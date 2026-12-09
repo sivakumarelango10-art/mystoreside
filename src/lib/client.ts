@@ -34,3 +34,10 @@ export function rupeesToPaise(v: string): number | null {
   const n = Number(v);
   return Number.isFinite(n) ? Math.round(n * 100) : null;
 }
+
+/** The current storefront's button colour, for third-party widgets such as Razorpay Checkout. */
+export function storePrimaryColor(fallback = "#4338CA") {
+  const root = document.querySelector(".sf");
+  const value = root ? getComputedStyle(root).getPropertyValue("--sf-primary").trim() : "";
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+}

@@ -839,7 +839,7 @@ function CodePanel({ theme, update, premium }: { theme: Theme; update: Update; p
         rows={18}
         maxLength={20000}
         placeholder={".sf .sf-h {\n  letter-spacing: -0.04em;\n}"}
-        className="w-full resize-y rounded-2xl border border-line bg-[#17140F] p-4 font-mono text-[12.5px] leading-relaxed text-[#F6EFE6] outline-none placeholder:text-white/30 focus:ring-3 focus:ring-brand/30"
+        className="w-full resize-y rounded-2xl border border-line bg-night p-4 font-mono text-[12.5px] leading-relaxed text-mist outline-none placeholder:text-white/30 focus:ring-3 focus:ring-brand/30"
         aria-label="Custom CSS"
       />
       <div className="mt-4 rounded-2xl bg-sand p-4 text-xs leading-relaxed text-ink-2">

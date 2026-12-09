@@ -1,0 +1,70 @@
+# Storehub: design system and feature roadmap
+
+## 1. Audit of the current UI
+
+| Area | Weakness | Fix |
+| --- | --- | --- |
+| Colour | Moss green + orange + cream reads rustic and close to the generic "warm cream + clay" look. Orange CTAs on green fight each other. | New identity built on indigo dye and haldi (turmeric), see below. |
+| Hierarchy | Primary buttons (orange) and status colours (orange "New" badge) share a hue, so nothing signals "the one action". | One interactive colour (indigo) and one attention colour (haldi) reserved for the single most important CTA per screen. |
+| Surfaces | Paper/cream/sand are three near-identical warm whites. | Porcelain background, white surfaces, one cool tint. |
+| Builder | Missing version history, rollback, video, newsletter, trust badges. | Added (phase 1). |
+
+## 2. Visual identity: "Indigo & Haldi"
+
+Rooted in the subject: most Storehub sellers sell textiles, jewellery, food and crafts from India. Indigo dye and haldi yellow are the two colours every one of those markets shares, and together they are not the purple-gradient SaaS look or the cream/clay look.
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `night` | `#14163F` | Dominant dark: marketing hero, dashboard sidebar, footers |
+| `brand` | `#4338CA` | Interactive: primary buttons, links, focus, active states (white text 7.6:1) |
+| `brand-dark` | `#3730A3` | Hover/pressed |
+| `brand-soft` | `#ECEBFD` | Selected rows, soft badges |
+| `haldi` | `#F6B40E` | Attention: the one hero CTA, "most picked", highlights (ink text 10:1) |
+| `tint` | `#E8F1FF` | Alternate soft surface for feature tiles |
+| `mist` | `#EEF0FF` | Light text on `night` |
+| `paper` | `#F8F8FB` | App background (porcelain) |
+| `sand` | `#EFF0F6` | Inputs, code chips, skeletons |
+| `line` | `#E2E4EE` | Borders |
+| `ink` / `ink-2` / `muted` | `#12142B` / `#2C2F4A` / `#636781` | Text |
+| `good` / `warn` / `bad` | `#0F8A5F` / `#B7791F` / `#D93A3A` | Status |
+
+Typography stays: Bricolage Grotesque (display, opsz/wdth), Instrument Sans (UI), Fraunces only in the wordmark.
+Shape: 12/16/24px radii by hierarchy (controls / cards / feature panels), soft indigo-tinted shadow.
+Signature: the awning scallop edge, now in indigo with haldi stripes on the logo.
+Motion: one orchestrated hero moment per page, response-to-action motion elsewhere, `prefers-reduced-motion` respected.
+
+## 3. Feature gap analysis
+
+Compared with Shopify, WooCommerce, BigCommerce, Wix, Squarespace and Framer Commerce, plus StoreCub.
+
+Already in Storehub: products/variants/categories, CSV import, orders, labels, coupons, abandoned carts, customers, analytics, UPI/COD/Razorpay, shipping slabs, AI descriptions, visual builder, media library, support, admin.
+
+| Gap | Competitors | Impact | Effort | Phase |
+| --- | --- | --- | --- | --- |
+| Theme version history + rollback | Shopify, Wix | Merchant safety | S | 1 |
+| Video, newsletter, trust-badge sections | All | Conversion / retention | S | 1 |
+| Newsletter subscribers (store + export) | All | Retention | S | 1 |
+| Product reviews and ratings (moderated) | All (apps on Shopify) | Conversion | M | 1 |
+| Wishlist + recently viewed | Shopify apps, Wix | Conversion | S | 1 |
+| Product CSV export | All | Productivity | S | 1 |
+| Per-store favicon | All | Brand | S | 1 |
+| AI Studio (Higgsfield images/video, optional) | Shopify Magic, Wix AI | Differentiation | M | 1 |
+| Flash sales (scheduled sale price) | Shopify, BigCommerce | Conversion | M | 2 |
+| Customer accounts + order history | All | Retention | L | 2 |
+| Email campaigns to subscribers | Shopify Email, Wix | Retention | L (needs ESP) | 2 |
+| Loyalty points / referrals | Apps | Retention | L | 3 |
+| Staff accounts + permissions | Shopify, BigCommerce | Productivity | L | 2 |
+| Custom domains (Vercel domains API) | All | Brand | M (needs Vercel token) | 2 |
+| Multi-store per owner | Shopify orgs | Productivity | M | 3 |
+| GST tax rules per category | Indian platforms | Compliance | M | 2 |
+
+Phase 1 ships in this release. Phase 2 and 3 each need either an external service the store owner must connect (email provider, Vercel token) or a data model change large enough to deserve its own release.
+
+## 4. Higgsfield AI Studio architecture
+
+- Optional. Hidden unless the store owner connects credentials (Settings → AI Studio) or the platform sets `HIGGSFIELD_KEY_ID`/`HIGGSFIELD_KEY_SECRET`.
+- Credentials are stored AES-256-GCM encrypted (`src/lib/crypto.ts`) and only decrypted server-side.
+- Jobs: `POST /api/studio/jobs` submits to `https://api.higgsfield.ai/{model}` with `Authorization: Key id:secret` and an `Idempotency-Key`. A `GenerationJob` row records status, prompt, model, estimated cost (from `POST /estimate/{model}`).
+- Status is polled from the browser through `GET /api/studio/jobs/:id`, which asks Higgsfield and, on `completed`, copies the result into Storehub storage (Higgsfield deletes results after 7 days) and creates a `MediaAsset`.
+- Models: SOUL V2 (`higgsfield-ai/soul/v2/standard`) for images, Wan 2.6 (`wan/v2.6/text-to-video`, `wan/v2.6/image-to-video`) for video.
+- Usage: the studio shows every job with its estimated USD cost and a monthly total. Failed/nsfw jobs are not charged by Higgsfield and are shown as such.

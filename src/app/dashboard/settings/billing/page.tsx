@@ -15,7 +15,7 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
   return (
     <div>
       <div className="mb-1 flex justify-between text-sm"><span>{label}</span><span className="tabular-nums text-muted">{used} / {limitLabel(limit)}</span></div>
-      <div className="h-2 overflow-hidden rounded-full bg-sand"><div className={`h-full rounded-full ${pct >= 90 ? "bg-bad" : "bg-moss"}`} style={{ width: `${limit === Infinity ? 4 : pct}%` }} /></div>
+      <div className="h-2 overflow-hidden rounded-full bg-sand"><div className={`h-full rounded-full ${pct >= 90 ? "bg-bad" : "bg-night"}`} style={{ width: `${limit === Infinity ? 4 : pct}%` }} /></div>
     </div>
   );
 }

@@ -3,10 +3,11 @@ import { forwardRef } from "react";
 import { ShopfrontMark } from "./brand";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "brand" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "brand" | "haldi" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
   primary: "bg-ink text-white hover:bg-ink-2",
-  brand: "bg-brand text-white hover:bg-brand-dark hover:shadow-[0_8px_20px_-8px_rgb(232_89_12/0.6)]",
+  brand: "bg-brand text-white hover:bg-brand-dark hover:shadow-[0_8px_20px_-8px_rgb(67_56_202/0.55)]",
+  haldi: "bg-haldi text-ink hover:brightness-95 hover:shadow-[0_8px_20px_-8px_rgb(246_180_14/0.6)]",
   secondary: "bg-white text-ink border border-line hover:border-ink/40",
   ghost: "text-ink-2 hover:bg-sand",
   danger: "bg-white text-bad border border-bad/30 hover:bg-red-50",
@@ -188,7 +189,7 @@ export function Stat({ label, value, sub }: { label: string; value: React.ReactN
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-logo text-[1.45rem] font-bold leading-none tracking-[-0.02em]", light ? "text-[#F6EFE6]" : "text-moss", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-logo text-[1.45rem] font-bold leading-none tracking-[-0.02em]", light ? "text-mist" : "text-night", className)}>
       <ShopfrontMark tone={light ? "dark" : "light"} className="size-8 shrink-0" />
       Storehub
     </span>

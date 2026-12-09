@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #17140f;
-  --color-ink-2: #3b362e;
-  --color-muted: #776f63;
-  --color-paper: #fcfbf8;
-  --color-sand: #f2efe9;
-  --color-line: #e6e1d8;
-  --color-marigold: #f5b400;
-  --color-mint: #d9f0e3;
-  --color-cream: #f6efe6;
-  --color-brand: #e8590c;
-  --color-brand-dark: #c2470a;
-  --color-brand-soft: #fdeadf;
-  --color-moss: #1f3b2d;
-  --color-moss-soft: #e3efe7;
-  --color-ok: #1d7a46;
+  --color-ink: #12142b;
+  --color-ink-2: #2c2f4a;
+  --color-muted: #636781;
+  --color-paper: #f8f8fb;
+  --color-sand: #eff0f6;
+  --color-line: #e2e4ee;
+  --color-haldi: #f6b40e;
+  --color-haldi-soft: #fff4d1;
+  --color-tint: #e8f1ff;
+  --color-mist: #eef0ff;
+  --color-brand: #4338ca;
+  --color-brand-dark: #3730a3;
+  --color-brand-soft: #ecebfd;
+  --color-night: #14163f;
+  --color-night-2: #1e2160;
+  --color-night-soft: #e9eaf7;
+  --color-ok: #0f8a5f;
   --color-warn: #b7791f;
-  --color-bad: #c0392b;
+  --color-bad: #d93a3a;
 
   --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
@@ -57,11 +59,11 @@
     background: white;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-2xl);
-    box-shadow: 0 1px 0 rgb(23 20 15 / 0.03), 0 8px 24px -18px rgb(23 20 15 / 0.18);
+    box-shadow: 0 1px 0 rgb(20 22 63 / 0.03), 0 8px 24px -18px rgb(20 22 63 / 0.18);
   }
   /* Awning scallops from the Storehub mark, used as the brand's section edge. */
   .scallop {
-    --scallop: var(--color-moss);
+    --scallop: var(--color-night);
     height: 14px;
     background: radial-gradient(circle at 12px 0, var(--scallop) 11.5px, transparent 12px) 0 0 / 24px 14px repeat-x;
   }
@@ -77,7 +79,7 @@
   .input:focus {
     outline: none;
     border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px rgb(23 20 15 / 0.08);
+    box-shadow: 0 0 0 3px rgb(20 22 63 / 0.08);
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-bad);
@@ -90,7 +92,7 @@
     margin-bottom: 0.35rem;
   }
   .grain {
-    background-image: radial-gradient(rgb(23 20 15 / 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(20 22 63 / 0.06) 1px, transparent 1px);
     background-size: 14px 14px;
   }
 }
@@ -231,7 +233,7 @@
   animation: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .chart-bar:hover {
-  fill: var(--color-moss);
+  fill: var(--color-night);
 }
 .chart-fill {
   transform-origin: left;

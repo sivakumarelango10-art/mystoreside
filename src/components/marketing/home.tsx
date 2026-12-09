@@ -90,7 +90,7 @@ export function HeroPhone() {
               </motion.div>
             ) : (
               <motion.div key="store" className="absolute inset-0 overflow-hidden bg-white" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: EASE }}>
-                <div className="bg-moss px-4 pt-9 pb-1.5 text-center text-[10px] font-medium text-cream">Free shipping above ₹999, COD available</div>
+                <div className="bg-night px-4 pt-9 pb-1.5 text-center text-[10px] font-medium text-mist">Free shipping above ₹999, COD available</div>
                 <div className="flex items-center gap-2 px-4 py-3">
                   <span className="grid size-7 place-items-center rounded-lg bg-brand text-xs font-bold text-white">T</span>
                   <span className="font-logo font-bold">Threads & Co.</span>
@@ -134,7 +134,7 @@ export function HeroPhone() {
             transition={{ type: "spring", stiffness: 320, damping: 24 }}
             className="absolute -top-6 -left-10 z-30 flex w-64 items-center gap-3 rounded-2xl bg-white/95 p-3 text-ink shadow-2xl ring-1 ring-black/5 backdrop-blur sm:-left-20"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-moss text-cream">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-night text-mist">
               <BadgeCheck className="size-5" />
             </span>
             <div className="text-sm leading-tight">
@@ -175,16 +175,16 @@ export function Steps() {
           return (
             <li key={s.title} className="relative flex gap-5 md:flex-col md:items-center md:text-center">
               <motion.span
-                animate={{ backgroundColor: on ? "#E8590C" : "rgba(255,255,255,0.08)", scale: on ? 1 : 0.92 }}
+                animate={{ backgroundColor: on ? "#4338CA" : "rgba(255,255,255,0.08)", scale: on ? 1 : 0.92 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className="relative z-10 grid size-12 shrink-0 place-items-center rounded-2xl text-cream ring-4 ring-moss"
+                className="relative z-10 grid size-12 shrink-0 place-items-center rounded-2xl text-mist ring-4 ring-night"
               >
                 <s.icon className="size-5" />
               </motion.span>
               <div>
-                <p className="text-sm text-cream/50">Step {i + 1}</p>
-                <h3 className="font-display text-xl font-semibold text-cream">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-cream/65 md:mx-auto md:max-w-[15rem]">{s.body}</p>
+                <p className="text-sm text-mist/50">Step {i + 1}</p>
+                <h3 className="font-display text-xl font-semibold text-mist">{s.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-mist/65 md:mx-auto md:max-w-[15rem]">{s.body}</p>
               </div>
             </li>
           );
@@ -220,7 +220,7 @@ export function TemplateSwitcher() {
             const on = x.key === key;
             const c = templateTheme(x.key).colors;
             return (
-              <button key={x.key} role="radio" aria-checked={on} onClick={() => setKey(x.key)} className={cn("relative flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition", on ? "border-ink text-cream" : "border-line bg-white hover:border-ink/40")}>
+              <button key={x.key} role="radio" aria-checked={on} onClick={() => setKey(x.key)} className={cn("relative flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition", on ? "border-ink text-mist" : "border-line bg-white hover:border-ink/40")}>
                 {on && <motion.span layoutId="tpl-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                 <span className="relative size-3 rounded-full" style={{ background: c.primary }} />
                 <span className="relative">{x.name}</span>
@@ -285,7 +285,7 @@ export function ReorderDemo() {
   return (
     <ul ref={ref} className="space-y-2">
       {items.map((it) => (
-        <motion.li layout key={it} transition={{ type: "spring", stiffness: 300, damping: 28 }} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2.5 text-sm text-cream">
+        <motion.li layout key={it} transition={{ type: "spring", stiffness: 300, damping: 28 }} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2.5 text-sm text-mist">
           <span className="grid grid-cols-2 gap-0.5 opacity-50">{Array.from({ length: 6 }, (_, k) => <span key={k} className="size-1 rounded-full bg-current" />)}</span>
           {it}
         </motion.li>

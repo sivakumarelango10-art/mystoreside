@@ -89,12 +89,12 @@ export function StorefrontSettings({ store, banners, canTheme, url }: { store: S
               <Button variant="brand" loading={busy} onClick={() => save(["name", "tagline", "about", "logoUrl"])}>Save brand</Button>
             </div>
           </Card>
-          <Card className="relative overflow-hidden bg-moss text-cream">
+          <Card className="relative overflow-hidden bg-night text-mist">
             <div className="pointer-events-none absolute -right-16 -bottom-20 size-64 rounded-full bg-brand/30 blur-3xl" />
             <div className="relative flex h-full flex-col p-6">
-              <Wand2 className="size-6 text-marigold" />
+              <Wand2 className="size-6 text-haldi" />
               <h2 className="mt-4 font-display text-2xl font-semibold">Design your store visually</h2>
-              <p className="mt-2 text-sm text-cream/70">Colours, fonts, templates, homepage sections, pop-ups and more live in the store builder, with a live preview on phone and desktop.</p>
+              <p className="mt-2 text-sm text-mist/70">Colours, fonts, templates, homepage sections, pop-ups and more live in the store builder, with a live preview on phone and desktop.</p>
               <Link href="/builder" className="mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.97]">
                 <Wand2 className="size-4" /> Open store builder
               </Link>

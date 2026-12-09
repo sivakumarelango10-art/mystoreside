@@ -14,12 +14,12 @@ export function RevenueBars({ data, height = 180 }: { data: { date: string; reve
       <div className="flex-1">
         <svg viewBox={`0 0 100 ${height - 20}`} preserveAspectRatio="none" className="w-full" style={{ height: height - 20 }} role="img" aria-label="Daily revenue">
           {[0, 0.5, 1].map((f) => (
-            <line key={f} x1="0" x2="100" y1={(height - 20) * f} y2={(height - 20) * f} stroke="#e7e0d4" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+            <line key={f} x1="0" x2="100" y1={(height - 20) * f} y2={(height - 20) * f} stroke="#e2e4ee" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
           ))}
           {data.map((d, i) => {
             const h = (d.revenue / max) * (height - 24);
             return (
-              <rect key={d.date} className="chart-bar" style={{ animationDelay: `${i * 18}ms` }} x={i * w + w * 0.18} width={w * 0.64} y={height - 20 - h} height={Math.max(h, d.revenue ? 1 : 0)} rx="0.6" fill="#e8590c">
+              <rect key={d.date} className="chart-bar" style={{ animationDelay: `${i * 18}ms` }} x={i * w + w * 0.18} width={w * 0.64} y={height - 20 - h} height={Math.max(h, d.revenue ? 1 : 0)} rx="0.6" fill="#4338ca">
                 <title>{`${new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${formatINR(d.revenue)} · ${d.orders} order${d.orders === 1 ? "" : "s"}`}</title>
               </rect>
             );
@@ -56,7 +56,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
               </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-sand">
-              <div className="chart-fill h-full rounded-full bg-moss" style={{ width: `${(s.value / max) * 100}%`, animationDelay: `${i * 90}ms` }} />
+              <div className="chart-fill h-full rounded-full bg-night" style={{ width: `${(s.value / max) * 100}%`, animationDelay: `${i * 90}ms` }} />
             </div>
           </div>
         );

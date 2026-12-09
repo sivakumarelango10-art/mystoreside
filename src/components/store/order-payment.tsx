@@ -6,6 +6,7 @@ import { Clock, Smartphone } from "lucide-react";
 import { formatINR } from "@/lib/money";
 import { payWithRazorpay, type RazorpayStart } from "./razorpay";
 import { CopyButton } from "@/components/copy-button";
+import { storePrimaryColor } from "@/lib/client";
 
 export function OrderPayment(props: {
   token: string;
@@ -90,7 +91,7 @@ export function OrderPayment(props: {
             setError(null);
             try {
               const { razorpay } = (await post({ kind: "razorpay-start" })) as { razorpay: RazorpayStart };
-              const color = getComputedStyle(document.querySelector(".store")!).getPropertyValue("--store-primary").trim() || "#E8590C";
+              const color = storePrimaryColor();
               await payWithRazorpay(props.token, razorpay, color);
               router.refresh();
             } catch (err) {

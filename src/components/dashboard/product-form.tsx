@@ -208,13 +208,13 @@ export function ProductForm({
                 <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6} maxLength={5000} />
               </Field>
               {aiEnabled && (
-                <div className="flex flex-col gap-2 rounded-xl bg-moss-soft p-3 sm:flex-row sm:items-center">
-                  <Sparkles className="size-4 shrink-0 text-moss" />
+                <div className="flex flex-col gap-2 rounded-xl bg-night-soft p-3 sm:flex-row sm:items-center">
+                  <Sparkles className="size-4 shrink-0 text-night" />
                   <input
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Notes for AI: pure cotton, 6.3 m, zari border…"
-                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-moss/50"
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-night/50"
                     maxLength={300}
                   />
                   <Button type="button" size="sm" variant="primary" onClick={writeWithAI} loading={writing}>Write with AI</Button>

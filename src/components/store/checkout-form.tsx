@@ -9,6 +9,7 @@ import { useQuote } from "./use-quote";
 import { payWithRazorpay, type RazorpayStart } from "./razorpay";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { storePrimaryColor } from "@/lib/client";
 
 const STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
 
@@ -95,7 +96,7 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
       localStorage.setItem("sh_addr", JSON.stringify(addr));
       cart.clear();
       if (data.razorpay) {
-        const color = getComputedStyle(document.querySelector(".store")!).getPropertyValue("--store-primary").trim() || "#E8590C";
+        const color = storePrimaryColor();
         await payWithRazorpay(data.token, data.razorpay, color).catch(() => false);
       }
       router.push(`${base}/order/${data.token}?new=1`);

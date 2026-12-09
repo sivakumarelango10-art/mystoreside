@@ -80,7 +80,7 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
       <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-color:rgb(246_239_230/0.2)_transparent] [scrollbar-width:thin]">
         {NAV.map((g) => (
           <div key={g.group}>
-            <div className="px-3 pb-1.5 text-xs font-medium text-cream/40">{g.group}</div>
+            <div className="px-3 pb-1.5 text-xs font-medium text-mist/40">{g.group}</div>
             {g.items.map((it) => {
               const active = it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(`${it.href}/`);
               const Icon = it.icon;
@@ -91,10 +91,10 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
                   onClick={() => setOpen(false)}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-                    active ? "text-ink" : "text-cream/70 hover:bg-white/[0.07] hover:text-cream",
+                    active ? "text-ink" : "text-mist/70 hover:bg-white/[0.07] hover:text-mist",
                   )}
                 >
-                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-xl bg-cream shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-xl bg-mist shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
                   <Icon className="relative size-4 transition-transform group-hover:scale-110" />
                   <span className="relative flex-1">{it.label}</span>
                   {"badge" in it && it.badge && pendingOrders > 0 && (
@@ -127,7 +127,7 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
 
   return (
     <div className="min-h-dvh bg-paper">
-      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-64 bg-moss lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-64 bg-night lg:block">
         <div className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-brand/20 blur-3xl" />
         <div className="relative h-full">{nav}</div>
       </aside>
@@ -135,7 +135,7 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-            <motion.aside className="absolute inset-y-0 left-0 w-72 bg-moss" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}>{nav}</motion.aside>
+            <motion.aside className="absolute inset-y-0 left-0 w-72 bg-night" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}>{nav}</motion.aside>
           </div>
         )}
       </AnimatePresence>
@@ -148,7 +148,7 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
             <CopyButton text={store.url} label="Copy" />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <Link href="/builder" className="hidden items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-moss sm:flex"><Wand2 className="size-4" /> Customize store</Link>
+            <Link href="/builder" className="hidden items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-night sm:flex"><Wand2 className="size-4" /> Customize store</Link>
             <NotificationBell />
           </div>
         </header>

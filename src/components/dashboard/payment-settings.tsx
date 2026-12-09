@@ -58,7 +58,7 @@ export function PaymentSettings({ initial, webhookUrl }: { initial: Init; webhoo
     <div className="space-y-4">
       <Card className="p-5">
         <div className="flex items-start gap-4">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-moss-soft text-moss"><QrCode className="size-5" /></div>
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-night-soft text-night"><QrCode className="size-5" /></div>
           <div className="flex-1">
             <div className="flex items-center justify-between gap-3">
               <div>

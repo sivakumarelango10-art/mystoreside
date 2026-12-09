@@ -53,7 +53,7 @@ export default async function DashboardHome() {
       {!setupDone && (
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-[1fr_1.2fr]">
-            <div className="bg-moss p-6 text-white">
+            <div className="bg-night p-6 text-white">
               <h2 className="h-display text-2xl">Get ready for your first order</h2>
               <p className="mt-2 text-sm text-white/70">{steps.filter((s) => s.done).length} of {steps.length} done. Most sellers finish in under ten minutes.</p>
               <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/15">
