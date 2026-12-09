@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { ApiError, ok, parseBody, route } from "@/lib/api";
 import { apiStore } from "@/lib/auth";
@@ -5,7 +6,7 @@ import { paymentSettingsSchema } from "@/lib/validators";
 import { encrypt } from "@/lib/crypto";
 
 export const PUT = route(async (req) => {
-  const { store } = await apiStore();
+  const { store, user } = await apiStore();
   const input = await parseBody(req, paymentSettingsSchema);
   if (input.upiEnabled && !input.upiId) throw new ApiError(400, "Add your UPI ID to accept UPI payments.");
   const hasSecret = Boolean(input.razorpayKeySecret || store.razorpayKeySecretEnc);
@@ -31,5 +32,6 @@ export const PUT = route(async (req) => {
       ...(input.razorpayWebhookSecret ? { razorpayWebhookSecEnc: encrypt(input.razorpayWebhookSecret) } : {}),
     },
   });
+  await audit({ storeId: store.id, actorId: user.id, actorEmail: user.email, action: "settings.payments" });
   return ok({ ok: true });
 });

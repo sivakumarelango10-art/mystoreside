@@ -6,17 +6,21 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Boxes, ChartNoAxesColumn, CreditCard, ExternalLink, LayoutGrid, LifeBuoy, LogOut, Menu, Palette,
-  Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree, Wand2, Images, Star, MailPlus, Sparkles,
+  Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree, Wand2, Images, Star, MailPlus, Sparkles, UserCog,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/copy-button";
 import { NotificationBell } from "./notification-bell";
+import { allowed, type Access } from "@/lib/permissions";
 
 type Props = {
   store: { name: string; slug: string; url: string; plan: string; logoUrl: string | null };
   user: { name: string; email: string; isAdmin: boolean };
   pendingOrders: number;
+  access: Access;
+  stores: { id: string; name: string; owner: boolean }[];
+  currentStoreId: string;
   children: React.ReactNode;
 };
 
@@ -43,11 +47,12 @@ const NAV = [
     { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     { href: "/dashboard/shipping", label: "Shipping", icon: Truck },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },
+    { href: "/dashboard/staff", label: "Staff", icon: UserCog },
     { href: "/dashboard/support", label: "Help & support", icon: LifeBuoy },
   ]},
 ];
 
-export function DashboardShell({ store, user, pendingOrders, children }: Props) {
+export function DashboardShell({ store, user, pendingOrders, access, stores, currentStoreId, children }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -72,16 +77,32 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
           </div>
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold text-white">{store.name}</div>
-            <div className="text-xs text-white/50">{store.plan} plan</div>
+            <div className="text-xs text-white/50">{access.owner ? `${store.plan} plan` : "Staff account"}</div>
           </div>
         </div>
+        {stores.length > 1 && (
+          <label className="mt-3 block">
+            <span className="sr-only">Switch store</span>
+            <select
+              value={currentStoreId}
+              onChange={async (e) => {
+                await fetch("/api/account/store", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ storeId: e.target.value }) });
+                router.push("/dashboard");
+                router.refresh();
+              }}
+              className="w-full rounded-lg bg-black/25 px-2 py-1.5 text-xs text-white ring-1 ring-white/10"
+            >
+              {stores.map((s) => <option key={s.id} value={s.id} className="text-ink">{s.name}{s.owner ? "" : " (staff)"}</option>)}
+            </select>
+          </label>
+        )}
         <a href={store.url} target="_blank" rel="noreferrer" className="mt-3 flex items-center justify-between rounded-lg bg-black/20 px-2.5 py-1.5 text-xs text-white/70 hover:text-white">
           <span className="truncate">{store.url.replace(/^https?:\/\//, "")}</span>
           <ExternalLink className="size-3.5 shrink-0" />
         </a>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-color:rgb(246_239_230/0.2)_transparent] [scrollbar-width:thin]">
-        {NAV.map((g) => (
+        {NAV.map((g) => ({ ...g, items: g.items.filter((it) => allowed(access, it.href)) })).filter((g) => g.items.length > 0).map((g) => (
           <div key={g.group}>
             <div className="px-3 pb-1.5 text-xs font-medium text-mist/40">{g.group}</div>
             {g.items.map((it) => {
@@ -151,7 +172,9 @@ export function DashboardShell({ store, user, pendingOrders, children }: Props) 
             <CopyButton text={store.url} label="Copy" />
           </div>
           <div className="ml-auto flex items-center gap-2">
+{allowed(access, "/builder") && (
             <Link href="/builder" className="hidden items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-night sm:flex"><Wand2 className="size-4" /> Customize store</Link>
+            )}
             <NotificationBell />
           </div>
         </header>

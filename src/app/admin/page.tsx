@@ -8,6 +8,11 @@ import { CountUp, Reveal } from "@/components/motion";
 import { AdminStoreControls } from "@/components/admin-store-controls";
 import { SupportCenter } from "@/components/support-center";
 import { formatDate, cn } from "@/lib/utils";
+import { currentLegal } from "@/lib/legal";
+import { queueStats } from "@/lib/queue";
+import { redisEnabled } from "@/lib/redis";
+import { LegalEditor } from "@/components/admin/legal-editor";
+import { JobRetry } from "@/components/admin/job-retry";
 
 export const metadata = { title: "Platform admin", robots: { index: false } };
 
@@ -50,11 +55,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Stat label="Open tickets" value={<CountUp value={openTickets} />} />
         </div>
         <div className="flex gap-1 rounded-full bg-sand p-1 text-sm w-fit">
-          {[["stores", "Stores"], ["tickets", "Support tickets"]].map(([k, l]) => (
+          {[["stores", "Stores"], ["tickets", "Support tickets"], ["legal", "Legal"], ["system", "System"]].map(([k, l]) => (
             <Link key={k} href={`/admin?tab=${k}`} className={cn("rounded-full px-4 py-1.5 font-medium", tab === k ? "bg-white shadow-sm" : "text-ink-2")}>{l}</Link>
           ))}
         </div>
-        {tab === "tickets" ? <Tickets /> : <Stores q={q} />}
+        {tab === "tickets" ? <Tickets /> : tab === "legal" ? <Legal /> : tab === "system" ? <System /> : <Stores q={q} />}
       </main>
     </div>
   );
@@ -110,5 +115,62 @@ async function Tickets() {
         messages: t.messages.map((m) => ({ id: m.id, body: m.body, fromStaff: m.fromStaff, at: formatDate(m.createdAt, true) })),
       }))}
     />
+  );
+}
+
+async function Legal() {
+  const docs = await Promise.all((["PRIVACY", "TERMS"] as const).map(async (k) => {
+    const d = await currentLegal(k);
+    return { kind: k, version: d.version, body: d.body };
+  }));
+  return <LegalEditor docs={docs} />;
+}
+
+async function System() {
+  const [stats, dead, recent] = await Promise.all([
+    queueStats(),
+    db.backgroundJob.findMany({ where: { status: "dead" }, orderBy: { updatedAt: "desc" }, take: 20 }),
+    db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 25 }),
+  ]);
+  const cron = Boolean(process.env.CRON_SECRET);
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card className="p-6">
+        <h2 className="font-semibold">Infrastructure</h2>
+        <dl className="mt-4 space-y-2 text-sm">
+          <div className="flex justify-between"><dt className="text-muted">Shared rate limits (Redis)</dt><dd>{redisEnabled() ? <Badge tone="ok">Connected</Badge> : <Badge tone="warn">Not configured, per-instance only</Badge>}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Queue sweeper (cron secret)</dt><dd>{cron ? <Badge tone="ok">Set</Badge> : <Badge tone="warn">Not set</Badge>}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Health checks</dt><dd><a className="text-brand hover:underline" href="/api/health/ready" target="_blank">/api/health/ready</a></dd></div>
+        </dl>
+        <h3 className="mt-6 font-semibold">Background jobs</h3>
+        <div className="mt-3 grid grid-cols-3 gap-3 text-center text-sm">
+          {["queued", "running", "done", "dead", "canceled"].map((k) => (
+            <div key={k} className="rounded-2xl bg-sand px-3 py-3"><div className="text-xl font-semibold tabular-nums">{stats[k] ?? 0}</div><div className="text-muted">{k}</div></div>
+          ))}
+        </div>
+        {dead.length > 0 && (
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {dead.map((j) => (
+              <li key={j.id} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1"><div className="font-medium">{j.type}</div><div className="truncate text-xs text-bad">{j.lastError}</div></div>
+                <JobRetry id={j.id} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Card className="p-6">
+        <h2 className="font-semibold">Audit log</h2>
+        <ol className="mt-4 space-y-2.5 text-sm">
+          {recent.length === 0 && <li className="text-muted">Nothing recorded yet.</li>}
+          {recent.map((a) => (
+            <li key={a.id} className="flex justify-between gap-3 border-b border-line pb-2">
+              <span className="min-w-0"><span className="font-medium">{a.actorEmail ?? "system"}</span> <span className="text-muted">{a.action}</span> {a.target}</span>
+              <span className="shrink-0 text-xs text-muted">{formatDate(a.createdAt, true)}</span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </div>
   );
 }

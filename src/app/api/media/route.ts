@@ -16,7 +16,7 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const { store } = await apiStore();
-  rateLimit(`upload:${store.id}`, 120, 60 * 60_000);
+  await rateLimit(`upload:${store.id}`, 120, 60 * 60_000);
   const count = await db.mediaAsset.count({ where: { storeId: store.id } });
   if (count >= LIMITS[store.plan]) throw new ApiError(403, `Your ${PLANS[store.plan].name} plan holds ${LIMITS[store.plan]} images. Delete some or upgrade.`);
   const form = await req.formData();

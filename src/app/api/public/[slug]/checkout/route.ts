@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ slug: string }> };
 export const POST = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`checkout:${clientIp(req)}`, 20, 60 * 60_000);
+  await rateLimit(`checkout:${clientIp(req)}`, 20, 60 * 60_000);
   const input = await parseBody(req, checkoutSchema);
   const order = await placeOrder(store, input);
   await recordEvent(store.id, "ORDER", input.cartToken ?? order.phone, { source: input.source }).catch(() => {});

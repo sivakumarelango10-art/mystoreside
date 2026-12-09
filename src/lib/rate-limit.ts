@@ -1,25 +1,27 @@
 import { ApiError } from "./api";
-
-type Bucket = { count: number; resetAt: number };
-const buckets = new Map<string, Bucket>();
+import { checkLimit } from "./rate-limit-core";
+export { checkLimit } from "./rate-limit-core";
 
 /**
- * Fixed-window limiter kept in process memory. Good for a single instance;
- * swap for Redis when running several app replicas.
+ * Rate limiting for route handlers. Counters live in Redis when configured, so every app instance shares
+ * them; otherwise in this process's memory, which is only correct for a single instance.
  */
-export function rateLimit(key: string, limit: number, windowMs: number) {
-  const now = Date.now();
-  const b = buckets.get(key);
-  if (!b || b.resetAt < now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    if (buckets.size > 50_000) {
-      for (const [k, v] of buckets) if (v.resetAt < now) buckets.delete(k);
-    }
-    return;
+
+export class RateLimitError extends ApiError {
+  constructor(public limit: number, public retryAfter: number) {
+    super(429, `Too many requests. Try again in ${retryAfter < 90 ? `${retryAfter}s` : `${Math.ceil(retryAfter / 60)} minutes`}.`);
   }
-  b.count++;
-  if (b.count > limit) {
-    const secs = Math.ceil((b.resetAt - now) / 1000);
-    throw new ApiError(429, `Too many attempts. Try again in ${secs}s.`);
-  }
+}
+
+/** Throws a 429 (with Retry-After) when the key is over its limit. */
+export async function rateLimit(key: string, limit: number, windowMs: number) {
+  const r = await checkLimit(key, limit, windowMs);
+  if (!r.ok) throw new RateLimitError(limit, r.retryAfter);
+  return r;
+}
+
+/** Paid plans get proportionally more headroom on per-store limits. */
+const PLAN_SCALE = { FREE: 1, GROWTH: 3, PRO: 10 } as const;
+export function planLimit(plan: keyof typeof PLAN_SCALE, base: number) {
+  return base * PLAN_SCALE[plan];
 }

@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 
 export const POST = route(async (req) => {
   const { store } = await apiStore();
-  rateLimit(`upload:${store.id}`, 120, 60 * 60_000);
+  await rateLimit(`upload:${store.id}`, 120, 60 * 60_000);
   const form = await req.formData();
   const file = form.get("file");
   if (!(file instanceof File)) throw new ApiError(400, "Choose an image to upload.");

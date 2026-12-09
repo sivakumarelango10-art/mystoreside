@@ -26,7 +26,7 @@ const schema = z.object({
 /** Saves the merchant's own Higgsfield keys after checking them (a free estimate call). */
 export const PUT = route(async (req) => {
   const { store } = await apiStore();
-  rateLimit(`hf-keys:${store.id}`, 10, 60 * 60_000);
+  await rateLimit(`hf-keys:${store.id}`, 10, 60 * 60_000);
   const { keyId, secret } = await parseBody(req, schema);
   await verifyKeys(keyId, secret);
   await db.store.update({ where: { id: store.id }, data: { higgsfieldKeyId: keyId, higgsfieldSecretEnc: encrypt(secret) } });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError, type ZodTypeAny, type z } from "zod";
 import { Prisma } from "@prisma/client";
+import { log } from "./log";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public details?: unknown) {
@@ -31,7 +32,10 @@ export function route<C = { params: Promise<Record<string, string>> }>(
 
 export function errorResponse(err: unknown) {
   if (err instanceof ApiError) {
-    return NextResponse.json({ error: err.message, details: err.details }, { status: err.status });
+    // Rate-limit errors carry Retry-After and limit headers (RateLimitError, duck-typed to avoid an import cycle).
+    const rl = err as ApiError & { limit?: number; retryAfter?: number };
+    const headers = err.status === 429 && rl.retryAfter ? { "Retry-After": String(rl.retryAfter), "RateLimit-Limit": String(rl.limit ?? ""), "RateLimit-Remaining": "0", "RateLimit-Reset": String(rl.retryAfter) } : undefined;
+    return NextResponse.json({ error: err.message, details: err.details }, { status: err.status, headers });
   }
   if (err instanceof ZodError) {
     const first = err.issues[0];
@@ -47,7 +51,7 @@ export function errorResponse(err: unknown) {
     if (err.code === "P2025") return NextResponse.json({ error: "Not found." }, { status: 404 });
     if (err.code === "P2034") return NextResponse.json({ error: "Lots of people are checking out right now. Please try again." }, { status: 409 });
   }
-  console.error("[api] unhandled", err);
+  log("error", "unhandled api error", { err });
   return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
 }
 

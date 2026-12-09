@@ -15,7 +15,7 @@ const schema = z.object({
 export const POST = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`sub:${clientIp(req)}`, 10, 60 * 60_000);
+  await rateLimit(`sub:${clientIp(req)}`, 10, 60 * 60_000);
   const { email, source } = await parseBody(req, schema);
   await db.subscriber.upsert({
     where: { storeId_email: { storeId: store.id, email } },

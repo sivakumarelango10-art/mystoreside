@@ -16,7 +16,7 @@ const schema = z.object({
 export const POST = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`ev:${clientIp(req)}`, 240, 60 * 60_000);
+  await rateLimit(`ev:${clientIp(req)}`, 240, 60 * 60_000);
   const e = await parseBody(req, schema);
   await recordEvent(store.id, e.type, e.visitorId, { productId: e.productId, source: e.source });
   return ok({ ok: true });

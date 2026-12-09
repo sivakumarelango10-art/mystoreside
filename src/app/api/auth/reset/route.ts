@@ -7,7 +7,7 @@ import { createSession, hashPassword } from "@/lib/auth";
 import { passwordSchema } from "@/lib/validators";
 
 export const POST = route(async (req) => {
-  rateLimit(`reset:${clientIp(req)}`, 10, 15 * 60_000);
+  await rateLimit(`reset:${clientIp(req)}`, 10, 15 * 60_000);
   const { token, password } = await parseBody(req, z.object({ token: z.string().min(10).max(100), password: passwordSchema }));
   const rec = await db.passwordResetToken.findUnique({ where: { id: sha256(token) } });
   if (!rec || rec.usedAt || rec.expiresAt < new Date()) throw new ApiError(400, "This reset link has expired. Ask for a new one.");

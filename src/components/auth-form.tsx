@@ -10,6 +10,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const params = useSearchParams();
   const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -18,7 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError(null);
     setBusy(true);
     try {
-      const res = await api<{ next: string }>(`/api/auth/${mode}`, { body: mode === "login" ? { email: f.email, password: f.password } : f });
+      const res = await api<{ next: string }>(`/api/auth/${mode}`, { body: mode === "login" ? { email: f.email, password: f.password } : { ...f, acceptTerms: agree } });
       const next = params.get("next");
       router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : res.next);
       router.refresh();
@@ -43,13 +44,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         >
           <Input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={mode === "signup" ? 8 : 1} />
         </Field>
+        {mode === "signup" && (
+          <label className="flex items-start gap-2.5 text-sm text-ink-2">
+            <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--color-brand)]" />
+            <span>
+              I agree to the <Link href="/terms" target="_blank" className="font-semibold text-brand underline underline-offset-2">Terms and Conditions</Link> and have read the{" "}
+              <Link href="/privacy" target="_blank" className="font-semibold text-brand underline underline-offset-2">Privacy Policy</Link>.
+            </span>
+          </label>
+        )}
         {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-bad">{error}</p>}
         <Button type="submit" variant="brand" size="lg" className="w-full" loading={busy}>{mode === "login" ? "Log in" : "Create my account"}</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         {mode === "login" ? <>New to Storehub? <Link href="/signup" className="font-semibold text-ink">Create a store</Link></> : <>Already selling? <Link href="/login" className="font-semibold text-ink">Log in</Link></>}
       </p>
-      {mode === "signup" && <p className="mt-4 text-center text-xs text-muted">By signing up you agree to use Storehub for lawful sales only.</p>}
     </div>
   );
 }

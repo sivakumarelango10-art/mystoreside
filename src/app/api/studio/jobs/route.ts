@@ -6,6 +6,7 @@ import { MEDIA_LIMITS } from "@/lib/media-limits";
 import { STUDIO_MODELS, estimate, platformMonthlyCapUsd, studioCreds, submit } from "@/lib/higgsfield";
 import { formatUsd, studioRequest, toProviderInput } from "@/lib/studio";
 import { monthSpendMicros, resolveSourceImage } from "@/lib/studio-server";
+import { enqueue, kickQueue } from "@/lib/queue";
 
 const view = (j: { id: string; kind: string; model: string; prompt: string; status: string; costMicros: number | null; resultUrl: string | null; error: string | null; createdAt: Date; params: unknown }) => ({
   id: j.id,
@@ -23,6 +24,7 @@ export type JobView = ReturnType<typeof view>;
 
 export const GET = route(async () => {
   const { store } = await apiStore();
+  await kickQueue();
   const [jobs, spent] = await Promise.all([
     db.generationJob.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, take: 40 }),
     monthSpendMicros(store.id),
@@ -32,7 +34,7 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const { store } = await apiStore();
-  rateLimit(`hf-job:${store.id}`, 30, 60 * 60_000);
+  await rateLimit(`hf-job:${store.id}`, 30, 60 * 60_000);
   const creds = studioCreds(store);
   if (!creds) throw new ApiError(409, "Connect Higgsfield first.");
   const request = await resolveSourceImage(store, await parseBody(req, studioRequest));
@@ -69,6 +71,8 @@ export const POST = route(async (req) => {
     // The job id doubles as the idempotency key, so a retried request can't be charged twice.
     const r = await submit(creds, request.model, input, job.id);
     const saved = await db.generationJob.update({ where: { id: job.id }, data: { requestId: r.requestId, status: r.status } });
+    // Follow-up in the background, so the result is saved even if the merchant leaves the page.
+    await enqueue("studio.poll", { generationId: job.id }, { storeId: store.id, idempotencyKey: `studio.poll:${job.id}`, runAt: new Date(Date.now() + 20_000), maxAttempts: 8 });
     return ok({ job: view(saved) });
   } catch (e) {
     await db.generationJob.update({ where: { id: job.id }, data: { status: "failed", error: e instanceof Error ? e.message : "Couldn't start" } });

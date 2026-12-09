@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 export const POST = route(async (req) => {
   const user = await apiUser();
-  rateLimit(`ticket:${user.id}`, 10, 60 * 60_000);
+  await rateLimit(`ticket:${user.id}`, 10, 60 * 60_000);
   const store = await getCurrentStore();
   const input = await parseBody(req, z.object({ subject: z.string().trim().min(3).max(120), body: z.string().trim().min(5).max(4000) }));
   const ticket = await db.supportTicket.create({

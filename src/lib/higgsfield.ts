@@ -2,6 +2,7 @@ import "server-only";
 import type { Store } from "@prisma/client";
 import { decrypt } from "./crypto";
 import { ApiError } from "./api";
+import { withBreaker } from "./breaker";
 
 /**
  * Higgsfield (https://api.higgsfield.ai) for AI Studio. Server-only: credentials never reach the browser.
@@ -37,7 +38,12 @@ export function platformMonthlyCapUsd() {
 
 export class HiggsfieldError extends ApiError {}
 
-async function call<T>(creds: Pick<HfCreds, "keyId" | "secret">, method: "GET" | "POST", path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
+function call<T>(creds: Pick<HfCreds, "keyId" | "secret">, method: "GET" | "POST", path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
+  // Only provider outages (5xx, timeouts) trip the breaker; bad keys or prompts don't.
+  return withBreaker("higgsfield", "Higgsfield", () => rawCall<T>(creds, method, path, body, idempotencyKey), { isFailure: (e) => !(e instanceof ApiError) || e.status >= 502 });
+}
+
+async function rawCall<T>(creds: Pick<HfCreds, "keyId" | "secret">, method: "GET" | "POST", path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}/${path}`, {

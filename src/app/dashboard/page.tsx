@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, CircleDashed, Package, Share2 } from "lucide-react";
 import { requireStore } from "@/lib/auth";
+import { allowed } from "@/lib/permissions";
 import { db } from "@/lib/db";
 import { storeAnalytics } from "@/lib/analytics";
 import { formatINR } from "@/lib/money";
@@ -12,8 +13,9 @@ import { ORDER_STATUS_LABEL, timeAgo, whatsappLink } from "@/lib/utils";
 import { CopyButton } from "@/components/copy-button";
 import { PLANS, startOfMonth } from "@/lib/plans";
 
-export default async function DashboardHome() {
-  const { user, store } = await requireStore();
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const { user, store, access } = await requireStore();
+  const { denied } = await searchParams;
   const [a, recent, productCount, lowStock, monthOrders, awaiting] = await Promise.all([
     storeAnalytics(store.id, 30),
     db.order.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, take: 6, include: { items: { select: { quantity: true } } } }),
@@ -42,12 +44,17 @@ export default async function DashboardHome() {
 
   return (
     <div className="space-y-6">
+      {denied && (
+        <p role="status" className="rounded-2xl bg-haldi-soft px-4 py-3 text-sm text-ink">
+          Your staff account doesn&apos;t include that page. Ask the store owner if you need access.
+        </p>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted">{greet}, {user.name.split(" ")[0]}</p>
           <h1 className="h-display mt-1 text-3xl sm:text-4xl">Here's how {store.name} is doing</h1>
         </div>
-        <LinkButton href="/dashboard/products/new" variant="brand"><Package className="size-4" /> Add product</LinkButton>
+        {allowed(access, "/dashboard/products") && <LinkButton href="/dashboard/products/new" variant="brand"><Package className="size-4" /> Add product</LinkButton>}
       </div>
 
       {!setupDone && (
@@ -92,7 +99,7 @@ export default async function DashboardHome() {
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card>
-          <CardHeader title="Sales, last 30 days" action={<Link href="/dashboard/analytics" className="text-sm font-semibold text-brand">Full analytics</Link>} />
+          <CardHeader title="Sales, last 30 days" action={allowed(access, "/dashboard/analytics") ? <Link href="/dashboard/analytics" className="text-sm font-semibold text-brand">Full analytics</Link> : undefined} />
           <div className="p-5">
             <RevenueBars data={a.series} />
           </div>

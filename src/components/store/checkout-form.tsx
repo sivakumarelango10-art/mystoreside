@@ -221,6 +221,10 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
             {placing && <span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent" />}
             {method === "COD" ? "Place order" : `Pay ${formatINR(quote?.total ?? cart.subtotal)}`}
           </button>
+          <p className="sf-muted text-center text-xs leading-relaxed">
+            By placing this order you agree to this store&apos;s <Link href={`${base}/policy/terms`} className="underline underline-offset-2">terms</Link>. The seller uses your details to deliver it, as set out in their{" "}
+            <Link href={`${base}/policy/privacy`} className="underline underline-offset-2">privacy policy</Link> and Storehub&apos;s <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a>.
+          </p>
         </aside>
       </div>
     </form>

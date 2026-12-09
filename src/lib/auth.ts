@@ -7,6 +7,8 @@ import { db } from "./db";
 import { randomToken, sha256 } from "./crypto";
 import { env } from "./env";
 import { ApiError } from "./api";
+import type { Store } from "@prisma/client";
+import { ALL_PERMISSIONS, allowed, sanitizePermissions, type Access } from "./permissions";
 
 export const SESSION_COOKIE = "sh_session";
 const SESSION_DAYS = 30;
@@ -57,11 +59,44 @@ export const getCurrentUser = cache(async () => {
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 
-export const getCurrentStore = cache(async () => {
+export const STORE_COOKIE = "sh_store";
+
+/**
+ * The store this user is working in, and what they may do there. Owners get everything; staff get the
+ * permissions on their membership. With several stores, the sh_store cookie picks one, but only after
+ * checking the user really owns it or is an active member of it.
+ */
+export const getStoreAccess = cache(async (): Promise<{ store: Store; access: Access } | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
-  return db.store.findFirst({ where: { ownerId: user.id }, orderBy: { createdAt: "asc" } });
+  const wanted = (await cookies()).get(STORE_COOKIE)?.value;
+  const [owned, memberships] = await Promise.all([
+    db.store.findMany({ where: { ownerId: user.id }, orderBy: { createdAt: "asc" } }),
+    db.storeMember.findMany({ where: { userId: user.id, status: "ACTIVE", store: { status: { not: "SUSPENDED" } } }, include: { store: true }, orderBy: { acceptedAt: "asc" } }),
+  ]);
+  const ownedPick = owned.find((s) => s.id === wanted);
+  if (ownedPick) return { store: ownedPick, access: { owner: true, permissions: [...ALL_PERMISSIONS] } };
+  const memberPick = memberships.find((m) => m.storeId === wanted);
+  if (memberPick) return { store: memberPick.store, access: { owner: false, permissions: sanitizePermissions(memberPick.permissions) } };
+  if (owned[0]) return { store: owned[0], access: { owner: true, permissions: [...ALL_PERMISSIONS] } };
+  if (memberships[0]) return { store: memberships[0].store, access: { owner: false, permissions: sanitizePermissions(memberships[0].permissions) } };
+  return null;
 });
+
+export const getCurrentStore = cache(async () => (await getStoreAccess())?.store ?? null);
+
+/** Every store this user can switch to. */
+export async function switchableStores(userId: string) {
+  const [owned, member] = await Promise.all([
+    db.store.findMany({ where: { ownerId: userId }, select: { id: true, name: true, slug: true } }),
+    db.storeMember.findMany({ where: { userId, status: "ACTIVE" }, select: { store: { select: { id: true, name: true, slug: true } } } }),
+  ]);
+  return [...owned.map((s) => ({ ...s, owner: true })), ...member.map((m) => ({ ...m.store, owner: false }))];
+}
+
+async function currentPath() {
+  return (await headers()).get("x-sh-path") ?? "";
+}
 
 /** For server components / pages. */
 export async function requireUser() {
@@ -72,9 +107,10 @@ export async function requireUser() {
 
 export async function requireStore() {
   const user = await requireUser();
-  const store = await getCurrentStore();
-  if (!store) redirect("/onboarding");
-  return { user, store };
+  const sa = await getStoreAccess();
+  if (!sa) redirect("/onboarding");
+  if (!allowed(sa.access, await currentPath())) redirect("/dashboard?denied=1");
+  return { user, store: sa.store, access: sa.access };
 }
 
 export async function requireAdmin() {
@@ -92,9 +128,12 @@ export async function apiUser() {
 
 export async function apiStore() {
   const user = await apiUser();
-  const store = await getCurrentStore();
-  if (!store) throw new ApiError(400, "Create your store first.");
-  return { user, store };
+  const sa = await getStoreAccess();
+  if (!sa) throw new ApiError(400, "Create your store first.");
+  // Fail closed: no path header means we can't tell what is being accessed, so only owners pass.
+  const path = await currentPath();
+  if (!sa.access.owner && (!path || !allowed(sa.access, path))) throw new ApiError(403, "Your staff account doesn't have access to this. Ask the store owner.");
+  return { user, store: sa.store, access: sa.access };
 }
 
 export async function apiAdmin() {

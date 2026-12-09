@@ -20,7 +20,7 @@ const schema = z.object({
 export const POST = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`cart:${clientIp(req)}`, 120, 60 * 60_000);
+  await rateLimit(`cart:${clientIp(req)}`, 120, 60 * 60_000);
   const input = await parseBody(req, schema);
   const phone = input.phone?.replace(/\D/g, "").slice(-10) || null;
   const existing = await db.cart.findUnique({ where: { token: input.token } });

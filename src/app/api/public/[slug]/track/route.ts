@@ -11,7 +11,7 @@ type Ctx = { params: Promise<{ slug: string }> };
 export const POST = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`track:${clientIp(req)}`, 15, 15 * 60_000);
+  await rateLimit(`track:${clientIp(req)}`, 15, 15 * 60_000);
   const { number, phone } = await parseBody(
     req,
     z.object({ number: z.string().trim().transform((v) => Number(v.replace(/\D/g, ""))), phone: phoneSchema }),

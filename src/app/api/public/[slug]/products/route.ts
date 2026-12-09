@@ -13,7 +13,7 @@ const ids = z.array(z.string().min(1).max(40)).max(40);
 export const GET = route<Ctx>(async (req, { params }) => {
   const { slug } = await params;
   const store = await apiPublicStore(slug);
-  rateLimit(`cards:${clientIp(req)}`, 300, 60 * 60_000);
+  await rateLimit(`cards:${clientIp(req)}`, 300, 60 * 60_000);
   const parsed = ids.safeParse((new URL(req.url).searchParams.get("ids") ?? "").split(",").filter(Boolean));
   if (!parsed.success) throw new ApiError(400, "Too many products");
   if (parsed.data.length === 0) return ok({ products: [] });

@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { ApiError, ok, parseBody, route } from "@/lib/api";
 import { apiStore } from "@/lib/auth";
@@ -21,7 +22,7 @@ export const GET = route<Ctx>(async (_req, { params }) => {
 });
 
 export const PATCH = route<Ctx>(async (req, { params }) => {
-  const { store } = await apiStore();
+  const { store, user } = await apiStore();
   const { id } = await params;
   const input = await parseBody(req, orderUpdateSchema);
   const order = await db.order.findFirst({ where: { id, storeId: store.id } });
@@ -58,6 +59,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   if (events.length) await db.orderEvent.createMany({ data: events.map((message) => ({ orderId: id, message })) });
 
   if (cancelling) await restockOrder(id);
+  if (events.length) await audit({ storeId: store.id, actorId: user.id, actorEmail: user.email, action: cancelling ? "order.cancel" : "order.update", target: `#${order.number}`, meta: { changes: events } });
 
   if (order.email && input.status && input.status !== order.status && ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].includes(input.status)) {
     const tracking = input.trackingNumber ?? order.trackingNumber;

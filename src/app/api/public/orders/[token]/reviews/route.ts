@@ -19,7 +19,7 @@ const schema = z.object({
  */
 export const POST = route<Ctx>(async (req, { params }) => {
   const { token } = await params;
-  rateLimit(`review:${clientIp(req)}`, 20, 60 * 60_000);
+  await rateLimit(`review:${clientIp(req)}`, 20, 60 * 60_000);
   const input = await parseBody(req, schema);
   const order = await db.order.findUnique({ where: { publicToken: token }, include: { items: { select: { productId: true } }, store: true } });
   if (!order) throw new ApiError(404, "Order not found");

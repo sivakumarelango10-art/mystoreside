@@ -8,7 +8,7 @@ import { resolveSourceImage } from "@/lib/studio-server";
 /** Price check before generating. Free; nothing is created. */
 export const POST = route(async (req) => {
   const { store } = await apiStore();
-  rateLimit(`hf-est:${store.id}`, 120, 60 * 60_000);
+  await rateLimit(`hf-est:${store.id}`, 120, 60 * 60_000);
   const creds = studioCreds(store);
   if (!creds) throw new ApiError(409, "Connect Higgsfield first.");
   const input = await resolveSourceImage(store, await parseBody(req, studioRequest));

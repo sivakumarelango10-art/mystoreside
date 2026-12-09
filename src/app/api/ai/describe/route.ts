@@ -22,7 +22,7 @@ Return only the description.`;
 export const POST = route(async (req) => {
   const { store } = await apiStore();
   if (!env.anthropicKey) throw new ApiError(503, "AI writing isn't set up on this server.");
-  rateLimit(`ai:${store.id}`, 20, 60 * 60_000);
+  await rateLimit(`ai:${store.id}`, 20, 60 * 60_000);
   const input = await parseBody(req, schema);
 
   const period = monthKey();

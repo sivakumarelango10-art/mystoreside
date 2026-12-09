@@ -33,7 +33,15 @@ export function MarketingFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-mist/10 py-6 text-center text-xs text-mist/45">© {new Date().getFullYear()} Storehub. Made for sellers across India.</div>
+      <div className="border-t border-mist/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-mist/45 sm:flex-row">
+          <span>© {new Date().getFullYear()} Storehub. Made for sellers across India.</span>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link href="/privacy" className="hover:text-mist">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-mist">Terms and Conditions</Link>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

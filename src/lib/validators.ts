@@ -34,6 +34,7 @@ export const signupSchema = z.object({
   name: trimmed(80).min(2, "Enter your name"),
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   password: passwordSchema,
+  acceptTerms: z.literal(true, { errorMap: () => ({ message: "Please accept the Terms and Privacy Policy to continue" }) }),
 });
 
 export const loginSchema = z.object({

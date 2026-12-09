@@ -21,7 +21,7 @@ const schema = z.discriminatedUnion("kind", [
 
 export const POST = route<Ctx>(async (req, { params }) => {
   const { token } = await params;
-  rateLimit(`pay:${clientIp(req)}`, 30, 60 * 60_000);
+  await rateLimit(`pay:${clientIp(req)}`, 30, 60 * 60_000);
   const input = await parseBody(req, schema);
   const order = await db.order.findUnique({ where: { publicToken: token }, include: { store: true } });
   if (!order) throw new ApiError(404, "Order not found.");

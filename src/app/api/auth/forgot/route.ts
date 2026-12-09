@@ -7,7 +7,7 @@ import { sendMail } from "@/lib/mail";
 import { env } from "@/lib/env";
 
 export const POST = route(async (req) => {
-  rateLimit(`forgot:${clientIp(req)}`, 5, 15 * 60_000);
+  await rateLimit(`forgot:${clientIp(req)}`, 5, 15 * 60_000);
   const { email } = await parseBody(req, z.object({ email: z.string().trim().toLowerCase().email() }));
   const user = await db.user.findUnique({ where: { email } });
   if (user) {
