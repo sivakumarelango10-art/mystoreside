@@ -1,3 +1,4 @@
+import { mailConfigured } from "@/lib/mail";
 import { creditsLeft } from "@/lib/ai/run";
 import { env } from "@/lib/env";
 import { requireStore } from "@/lib/auth";
@@ -23,6 +24,7 @@ export default async function CampaignsPage() {
         monthly={PLANS[store.plan].emailsPerMonth}
         storeName={store.name}
         aiCredits={env.anthropicKey ? creditsLeft(store) : null}
+        mail={mailConfigured() ? "live" : env.isProd ? "off" : "log"}
       />
     </div>
   );

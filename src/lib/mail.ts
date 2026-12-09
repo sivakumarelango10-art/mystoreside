@@ -3,6 +3,11 @@ import nodemailer from "nodemailer";
 
 let transport: nodemailer.Transporter | null = null;
 
+/** True when emails really leave the server. In development without SMTP they are printed to the log instead. */
+export function mailConfigured() {
+  return Boolean(process.env.SMTP_URL);
+}
+
 type MailOptions = { html?: string; headers?: Record<string, string>; fromName?: string };
 
 export async function sendMail(to: string, subject: string, text: string, opts: MailOptions = {}) {

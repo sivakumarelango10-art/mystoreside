@@ -39,24 +39,26 @@ Compared with Shopify, WooCommerce, BigCommerce, Wix, Squarespace and Framer Com
 
 Already in Storehub: products/variants/categories, CSV import, orders, labels, coupons, abandoned carts, customers, analytics, UPI/COD/Razorpay, shipping slabs, AI descriptions, visual builder, media library, support, admin.
 
-| Gap | Competitors | Impact | Effort | Phase |
-| --- | --- | --- | --- | --- |
-| Theme version history + rollback | Shopify, Wix | Merchant safety | S | 1 |
-| Video, newsletter, trust-badge sections | All | Conversion / retention | S | 1 |
-| Newsletter subscribers (store + export) | All | Retention | S | 1 |
-| Product reviews and ratings (moderated) | All (apps on Shopify) | Conversion | M | 1 |
-| Wishlist + recently viewed | Shopify apps, Wix | Conversion | S | 1 |
-| Product CSV export | All | Productivity | S | 1 |
-| Per-store favicon | All | Brand | S | 1 |
-| AI Studio (Higgsfield images/video, optional) | Shopify Magic, Wix AI | Differentiation | M | 1 |
-| Flash sales (scheduled sale price) | Shopify, BigCommerce | Conversion | M | 2 |
-| Customer accounts + order history | All | Retention | L | 2 |
-| Email campaigns to subscribers | Shopify Email, Wix | Retention | L (needs ESP) | 2 |
-| Loyalty points / referrals | Apps | Retention | L | 3 |
-| Staff accounts + permissions | Shopify, BigCommerce | Productivity | L | 2 |
-| Custom domains (Vercel domains API) | All | Brand | M (needs Vercel token) | 2 |
-| Multi-store per owner | Shopify orgs | Productivity | M | 3 |
-| GST tax rules per category | Indian platforms | Compliance | M | 2 |
+| Gap | Competitors | Impact | Effort | Phase | Status |
+| --- | --- | --- | --- | --- | --- |
+| Theme version history + rollback | Shopify, Wix | Merchant safety | S | 1 | Shipped |
+| Video, newsletter, trust-badge sections | All | Conversion / retention | S | 1 | Shipped |
+| Newsletter subscribers (store + export) | All | Retention | S | 1 | Shipped |
+| Product reviews and ratings (moderated) | All (apps on Shopify) | Conversion | M | 1 | Shipped |
+| Wishlist + recently viewed | Shopify apps, Wix | Conversion | S | 1 | Shipped |
+| Product CSV export | All | Productivity | S | 1 | Shipped |
+| Per-store favicon | All | Brand | S | 1 | Shipped |
+| AI Studio (Higgsfield images/video, optional) | Shopify Magic, Wix AI | Differentiation | M | 1 | Shipped |
+| Flash sales (scheduled sale price) | Shopify, BigCommerce | Conversion | M | 2 | Shipped |
+| Customer accounts + order history | All | Retention | L | 2 | Not started (rewards live on the order link for now) |
+| Email campaigns to subscribers | Shopify Email, Wix | Retention | L (needs ESP) | 2 | Shipped (SMTP) |
+| Loyalty points / referrals | Apps | Retention | L | 3 | Shipped |
+| Staff accounts + permissions | Shopify, BigCommerce | Productivity | L | 2 | Shipped |
+| Custom domains (Vercel domains API) | All | Brand | M (needs Vercel token) | 2 | Not started (needs a Vercel token) |
+| Multi-store per owner | Shopify orgs | Productivity | M | 3 | Partial: switcher works; creating a second store is still blocked |
+| GST tax rules per category | Indian platforms | Compliance | M | 2 | Shipped as per-product rate + store default |
+
+Phase 2 and most of Phase 3 shipped in December 2026: flash sales, GST, staff accounts, email campaigns with segments, loyalty points and referrals, plus an AI provider layer with fallback and cost tracking. See [FINAL_REPORT.md](FINAL_REPORT.md) for what is left.
 
 Phase 1 ships in this release: theme version history with rollback, video / newsletter / trust-badge sections with per-section spacing, a subscriber list with CSV export, buyer reviews (delivered orders only, merchant-moderated, stars on cards and product pages, `aggregateRating` JSON-LD), wishlist and recently viewed, product CSV export, per-store favicon, and AI Studio. Phase 2 and 3 each need either an external service the store owner must connect (email provider, Vercel token) or a data model change large enough to deserve its own release.
 

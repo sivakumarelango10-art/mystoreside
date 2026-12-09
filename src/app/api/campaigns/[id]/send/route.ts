@@ -1,3 +1,5 @@
+import { mailConfigured } from "@/lib/mail";
+import { env } from "@/lib/env";
 import { db } from "@/lib/db";
 import { ApiError, ok, route } from "@/lib/api";
 import { apiStore } from "@/lib/auth";
@@ -11,6 +13,7 @@ type Ctx = { params: Promise<{ id: string }> };
 /** Freezes the recipient list, then hands sending to the background queue. */
 export const POST = route<Ctx>(async (_req, { params }) => {
   const { store, user } = await apiStore();
+  if (!mailConfigured() && env.isProd) throw new ApiError(503, "Email sending isn't set up on this server yet, so campaigns can't go out.");
   const campaign = await db.campaign.findFirst({ where: { id: (await params).id, storeId: store.id } });
   if (!campaign) throw new ApiError(404, "Campaign not found");
   if (campaign.status !== "DRAFT") throw new ApiError(409, "This campaign has already been sent.");

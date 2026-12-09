@@ -23,7 +23,7 @@ const STATUS: Record<Campaign["status"], [string, string]> = {
   CANCELED: ["Stopped", "bg-sand text-muted"],
 };
 
-export function CampaignManager({ initial, subscribers, monthly, storeName, aiCredits }: { initial: Campaign[]; subscribers: number; monthly: number; storeName: string; aiCredits: number | null }) {
+export function CampaignManager({ initial, subscribers, monthly, storeName, aiCredits, mail }: { initial: Campaign[]; subscribers: number; monthly: number; storeName: string; aiCredits: number | null; mail: "live" | "log" | "off" }) {
   const [credits, setCredits] = useState(aiCredits ?? 0);
   const [brief, setBrief] = useState("");
   const toast = useToast();
@@ -76,6 +76,11 @@ export function CampaignManager({ initial, subscribers, monthly, storeName, aiCr
 
   return (
     <div className="space-y-6">
+      {mail !== "live" && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {mail === "off" ? "Email sending isn't set up on this server yet. You can write and save drafts; sending switches on once the platform connects an email provider." : "Development mode: no email provider is set, so campaign emails are printed to the server log instead of being sent."}
+        </div>
+      )}
       {!draft && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm text-muted"><Users className="size-4" /> {subscribers} subscriber{subscribers === 1 ? "" : "s"}, {monthly.toLocaleString("en-IN")} emails a month on your plan. <Link href="/dashboard/subscribers" className="font-semibold text-brand hover:underline">Manage</Link></p>
@@ -132,7 +137,7 @@ export function CampaignManager({ initial, subscribers, monthly, storeName, aiCr
                 </div>
                 <div className="flex flex-col gap-2">
                   <Button variant="secondary" loading={busy === "test"} disabled={!draft.subject || draft.body.length < 20} onClick={() => run("test", async () => { const id = await save(); const r = await api<{ to: string }>(`/api/campaigns/${id}/test`, { method: "POST" }); toast(`Test sent to ${r.to}`); })}><MailCheck className="size-4" /> Send me a test</Button>
-                  <Button variant="brand" loading={busy === "send"} disabled={!draft.subject || draft.body.length < 20 || !count?.count} onClick={() => run("send", async () => {
+                  <Button variant="brand" loading={busy === "send"} disabled={mail === "off" || !draft.subject || draft.body.length < 20 || !count?.count} onClick={() => run("send", async () => {
                     if (!confirm(`Send “${draft.subject}” to ${count?.count} people now? This can't be undone.`)) return;
                     const id = await save();
                     const r = await api<{ recipients: number }>(`/api/campaigns/${id}/send`, { method: "POST" });

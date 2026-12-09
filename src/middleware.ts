@@ -3,7 +3,8 @@ import { checkLimit } from "@/lib/rate-limit-core";
 import { redisEnabled } from "@/lib/redis";
 
 /** Every API request from one IP shares this budget, across all instances. Route-level limits sit on top. */
-const GLOBAL_API_LIMIT = Number(process.env.RATE_LIMIT_GLOBAL_PER_MIN ?? 600);
+// Empty or invalid values fall back to the default rather than blocking everything.
+const GLOBAL_API_LIMIT = Number(process.env.RATE_LIMIT_GLOBAL_PER_MIN) || 600;
 // Signed provider callbacks, the scheduler and health probes have their own protection.
 const GLOBAL_EXEMPT = ["/api/webhooks", "/api/cron", "/api/health"];
 
