@@ -47,9 +47,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <Button type="submit" variant="brand" size="lg" className="w-full" loading={busy}>{mode === "login" ? "Log in" : "Create my account"}</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
-        {mode === "login" ? <>New to StoreHub? <Link href="/signup" className="font-semibold text-ink">Create a store</Link></> : <>Already selling? <Link href="/login" className="font-semibold text-ink">Log in</Link></>}
+        {mode === "login" ? <>New to Storehub? <Link href="/signup" className="font-semibold text-ink">Create a store</Link></> : <>Already selling? <Link href="/login" className="font-semibold text-ink">Log in</Link></>}
       </p>
-      {mode === "signup" && <p className="mt-4 text-center text-xs text-muted">By signing up you agree to use StoreHub for lawful sales only.</p>}
+      {mode === "signup" && <p className="mt-4 text-center text-xs text-muted">By signing up you agree to use Storehub for lawful sales only.</p>}
     </div>
   );
 }

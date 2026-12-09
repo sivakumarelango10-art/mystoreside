@@ -17,7 +17,7 @@ export const POST = route(async (req) => {
     });
     await sendMail(
       user.email,
-      "Reset your StoreHub password",
+      "Reset your Storehub password",
       `Hi ${user.name},\n\nUse this link to set a new password. It works for one hour.\n\n${env.appUrl}/reset-password?token=${token}\n\nIf you didn't ask for this, ignore this email.`,
     );
   }

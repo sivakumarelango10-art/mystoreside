@@ -9,7 +9,7 @@ export default async function PaymentsPage() {
   const { store } = await requireStore();
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Payments" description="StoreHub takes 0% of your sales. Money goes straight to you." />
+      <PageHeader title="Payments" description="Storehub takes 0% of your sales. Money goes straight to you." />
       <PaymentSettings
         initial={{
           upiEnabled: store.upiEnabled,

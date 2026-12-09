@@ -10,5 +10,5 @@ export async function sendMail(to: string, subject: string, text: string) {
     return;
   }
   transport ??= nodemailer.createTransport(smtp);
-  await transport.sendMail({ from: process.env.MAIL_FROM || "StoreHub <no-reply@storehub.local>", to, subject, text });
+  await transport.sendMail({ from: process.env.MAIL_FROM || "Storehub <no-reply@storehub.local>", to, subject, text });
 }

@@ -18,6 +18,7 @@
 
   --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--ff-logo), Georgia, serif;
 
   --radius-xl: 14px;
   --radius-2xl: 20px;

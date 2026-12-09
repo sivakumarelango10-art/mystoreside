@@ -22,7 +22,7 @@ const COMPARE: [string, boolean | "half", boolean | "half", boolean | "half"][] 
 
 const FAQ = [
   ["Do I need a website or GST to start?", "No. You get a store link instantly. GST is only needed if your business requires it; you can add your GSTIN later for labels."],
-  ["How do I receive money?", "Straight to you. Add your UPI ID and buyers pay you directly, or connect your own Razorpay account for cards and netbanking. StoreHub never holds your money."],
+  ["How do I receive money?", "Straight to you. Add your UPI ID and buyers pay you directly, or connect your own Razorpay account for cards and netbanking. Storehub never holds your money."],
   ["Is there really no commission?", "Yes. You pay a flat monthly plan, or nothing on Starter. Razorpay charges its own gateway fee if you use it; UPI has no fee."],
   ["Can buyers order without creating an account?", "Yes. Guest checkout asks only for name, phone and address — the same things you'd ask in DMs."],
   ["What happens if I stop paying?", "Your store drops to Starter. Nothing is deleted."],
@@ -47,7 +47,7 @@ export default function Home() {
               Stop taking orders <span className="text-brand">in DMs.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-2">
-              StoreHub turns your Instagram and WhatsApp business into a real store link. Buyers browse, pick a size, pay by UPI or COD — and you get the order with the address already filled in.
+              Storehub turns your Instagram and WhatsApp business into a real store link. Buyers browse, pick a size, pay by UPI or COD — and you get the order with the address already filled in.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <LinkButton href="/signup" variant="brand" size="lg">Create your store free <ArrowRight className="size-4" /></LinkButton>
@@ -124,7 +124,7 @@ export default function Home() {
           <div className="card overflow-hidden">
             <div className="grid grid-cols-[1.6fr_repeat(3,1fr)] border-b border-line bg-sand text-center text-xs font-semibold">
               <div className="p-3 text-left text-muted" />
-              <div className="bg-brand p-3 text-white">StoreHub</div>
+              <div className="bg-brand p-3 text-white">Storehub</div>
               <div className="p-3">DMs only</div>
               <div className="p-3">Marketplaces</div>
             </div>
@@ -144,7 +144,7 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-3xl bg-moss p-8 text-white sm:p-12">
           <Sparkles className="size-6 text-brand" />
           <h2 className="h-display mt-4 max-w-xl text-3xl sm:text-4xl">Write product descriptions in seconds.</h2>
-          <p className="mt-3 max-w-xl text-white/70">Type a few notes — &ldquo;pure cotton, 6.3 m, zari border&rdquo; — and StoreHub drafts a clear, honest description you can edit. Included on every plan.</p>
+          <p className="mt-3 max-w-xl text-white/70">Type a few notes — &ldquo;pure cotton, 6.3 m, zari border&rdquo; — and Storehub drafts a clear, honest description you can edit. Included on every plan.</p>
         </div>
       </section>
 

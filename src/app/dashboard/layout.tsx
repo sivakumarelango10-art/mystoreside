@@ -5,7 +5,7 @@ import { DashboardShell } from "@/components/dashboard/shell";
 import { PLANS } from "@/lib/plans";
 import { db } from "@/lib/db";
 
-export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · StoreHub" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Storehub" }, robots: { index: false } };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, store } = await requireStore();

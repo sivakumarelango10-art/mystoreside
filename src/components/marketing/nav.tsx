@@ -54,7 +54,7 @@ export function MarketingFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-line py-5 text-center text-xs text-muted">© {new Date().getFullYear()} StoreHub</div>
+      <div className="border-t border-line py-5 text-center text-xs text-muted">© {new Date().getFullYear()} Storehub</div>
     </footer>
   );
 }

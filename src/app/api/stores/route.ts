@@ -36,7 +36,7 @@ export const POST = route(async (req) => {
       notifications: {
         create: {
           kind: "system",
-          title: "Welcome to StoreHub 👋",
+          title: "Welcome to Storehub 👋",
           body: "Add a product, set your UPI ID, then share your link on Instagram and WhatsApp.",
           link: "/dashboard/products/new",
         },

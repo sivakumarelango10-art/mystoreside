@@ -1,4 +1,4 @@
-# StoreHub
+# Storehub
 
 A full-stack, multi-tenant online store builder for small Indian sellers — the people who sell on Instagram and WhatsApp. A merchant signs up, names a store, adds products from their phone, and shares one link. Buyers order with UPI, Razorpay or cash on delivery; the merchant manages orders, customers, coupons and analytics from a dashboard.
 

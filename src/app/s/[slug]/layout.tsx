@@ -86,7 +86,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
             )}
           </div>
           <div className="border-t border-white/10 py-4 text-center text-xs text-white/50">
-            © {new Date().getFullYear()} {store.name} · <a href={env.appUrl} className="hover:text-white">Powered by StoreHub</a>
+            © {new Date().getFullYear()} {store.name} · <a href={env.appUrl} className="hover:text-white">Powered by Storehub</a>
           </div>
         </footer>
         {store.whatsapp && (

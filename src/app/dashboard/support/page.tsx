@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/utils";
 export const metadata = { title: "Help & support" };
 
 const FAQ = [
-  ["How do buyers pay me?", "Turn on UPI with your UPI ID, cash on delivery, or connect your own Razorpay account in Payments. Money goes straight to you; StoreHub takes no commission."],
+  ["How do buyers pay me?", "Turn on UPI with your UPI ID, cash on delivery, or connect your own Razorpay account in Payments. Money goes straight to you; Storehub takes no commission."],
   ["How do I confirm a UPI payment?", "When a buyer pays by UPI they enter the reference number (UTR). Match it in your bank or UPI app, then press Payment received on the order."],
   ["Can I use my store link in my Instagram bio?", "Yes. Copy it from the top of your dashboard. Links opened from Instagram, WhatsApp and Facebook are tracked as separate channels in Analytics."],
   ["What happens if I downgrade?", "Nothing is deleted. You just can't add more than the new plan allows until you're under its limits."],

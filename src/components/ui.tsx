@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { forwardRef } from "react";
+import { ShopfrontMark } from "./brand";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "brand" | "secondary" | "ghost" | "danger";
@@ -187,13 +188,9 @@ export function Stat({ label, value, sub }: { label: string; value: React.ReactN
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight", light ? "text-white" : "text-ink", className)}>
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#E8590C" />
-        <path d="M9 13.5h14l-1.2 9.2a2 2 0 0 1-2 1.8h-7.6a2 2 0 0 1-2-1.8z" fill="#fff" />
-        <path d="M12.5 13.5v-1.8a3.5 3.5 0 0 1 7 0v1.8" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />
-      </svg>
-      StoreHub
+    <span className={cn("inline-flex items-center gap-2 font-logo text-[1.45rem] font-bold leading-none tracking-[-0.02em]", light ? "text-[#F6EFE6]" : "text-moss", className)}>
+      <ShopfrontMark tone={light ? "dark" : "light"} className="size-8 shrink-0" />
+      Storehub
     </span>
   );
 }

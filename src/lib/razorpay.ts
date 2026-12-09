@@ -9,7 +9,7 @@ function creds(store: Store) {
   return { keyId: store.razorpayKeyId, secret };
 }
 
-/** Creates a Razorpay order for an existing StoreHub order. Amount is in paise. */
+/** Creates a Razorpay order for an existing Storehub order. Amount is in paise. */
 export async function createRazorpayOrder(store: Store, amount: number, receipt: string) {
   const { keyId, secret } = creds(store);
   const res = await fetch("https://api.razorpay.com/v1/orders", {

@@ -51,7 +51,7 @@ export function SupportCenter({ tickets, staff = false }: { tickets: Ticket[]; s
     <div className="space-y-6">
       {!staff && (
         <Card>
-          <CardHeader title="Message the StoreHub team" />
+          <CardHeader title="Message the Storehub team" />
           <form onSubmit={create} className="space-y-4 p-5">
             <Field label="Subject"><Input value={subject} onChange={(e) => setSubject(e.target.value)} required minLength={3} maxLength={120} /></Field>
             <Field label="How can we help?"><Textarea value={body} onChange={(e) => setBody(e.target.value)} required minLength={5} rows={4} maxLength={4000} /></Field>
@@ -75,7 +75,7 @@ export function SupportCenter({ tickets, staff = false }: { tickets: Ticket[]; s
                     {t.messages.map((m) => (
                       <div key={m.id} className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 text-sm", m.fromStaff === staff ? "ml-auto bg-ink text-white" : "bg-white border border-line")}>
                         <p className="whitespace-pre-wrap">{m.body}</p>
-                        <p className={cn("mt-1 text-[11px]", m.fromStaff === staff ? "text-white/60" : "text-muted")}>{m.fromStaff ? "StoreHub team" : "Merchant"} · {m.at}</p>
+                        <p className={cn("mt-1 text-[11px]", m.fromStaff === staff ? "text-white/60" : "text-muted")}>{m.fromStaff ? "Storehub team" : "Merchant"} · {m.at}</p>
                       </div>
                     ))}
                     {t.status !== "CLOSED" && (

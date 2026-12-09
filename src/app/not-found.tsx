@@ -8,7 +8,7 @@ export default function NotFound() {
         <Logo />
         <h1 className="h-display mt-8 text-5xl">Page not found</h1>
         <p className="mt-3 text-muted">The link may be broken, or the store has moved.</p>
-        <Link href="/" className="mt-6 inline-block font-semibold text-brand">Back to StoreHub</Link>
+        <Link href="/" className="mt-6 inline-block font-semibold text-brand">Back to Storehub</Link>
       </div>
     </div>
   );

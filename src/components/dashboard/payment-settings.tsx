@@ -97,7 +97,7 @@ export function PaymentSettings({ initial, webhookUrl }: { initial: Init; webhoo
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-semibold">Razorpay (cards, netbanking, wallets)</h3>
-                <p className="text-sm text-muted">Payments are confirmed automatically. Razorpay charges its own fee; StoreHub adds nothing.</p>
+                <p className="text-sm text-muted">Payments are confirmed automatically. Razorpay charges its own fee; Storehub adds nothing.</p>
               </div>
               <Toggle checked={s.razorpayEnabled} onChange={(v) => setS((x) => ({ ...x, razorpayEnabled: v }))} label="Razorpay" />
             </div>

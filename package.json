@@ -2,7 +2,7 @@
   "name": "storehub",
   "version": "1.0.0",
   "private": true,
-  "description": "StoreHub — a no-code online store builder for social sellers: storefront, checkout, merchant dashboard and platform admin.",
+  "description": "Storehub — a no-code online store builder for social sellers: storefront, checkout, merchant dashboard and platform admin.",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "prisma generate && next build",
