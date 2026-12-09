@@ -1,5 +1,8 @@
 "use client";
 
+import { GST_RATES } from "@/lib/gst";
+import { formatRate } from "@/lib/pricing";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -23,6 +26,8 @@ type ProductData = {
   trackStock: boolean;
   lowStockThreshold: number;
   weightGrams: number;
+  taxRate?: number | null;
+  hsnCode?: string | null;
   status: "ACTIVE" | "DRAFT";
   featured: boolean;
   categoryId: string | null;
@@ -39,12 +44,15 @@ export function ProductForm({
   maxPhotos,
   aiEnabled,
   storeSlug,
+  tax,
 }: {
   product?: ProductData;
   categories: { id: string; name: string }[];
   maxPhotos: number;
   aiEnabled: boolean;
   storeSlug?: string;
+  /** Shown only when the store has GST switched on. */
+  tax?: { enabled: boolean; defaultRate: number };
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -66,6 +74,8 @@ export function ProductForm({
   const [lowAt, setLowAt] = useState(String(product?.lowStockThreshold ?? 3));
   const [weight, setWeight] = useState(String(product?.weightGrams ?? 250));
   const [sku, setSku] = useState(product?.sku ?? "");
+  const [taxRate, setTaxRate] = useState(product?.taxRate == null ? "" : String(product.taxRate));
+  const [hsn, setHsn] = useState(product?.hsnCode ?? "");
   const [status, setStatus] = useState<"ACTIVE" | "DRAFT">(product?.status ?? "ACTIVE");
   const [featured, setFeatured] = useState(product?.featured ?? false);
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
@@ -141,6 +151,7 @@ export function ProductForm({
       trackStock,
       lowStockThreshold: Number(lowAt) || 0,
       weightGrams: Number(weight) || 0,
+      ...(tax?.enabled ? { taxRate: taxRate === "" ? null : Number(taxRate), hsnCode: hsn || null } : {}),
       status,
       featured,
       categoryId: categoryId || null,
@@ -351,6 +362,19 @@ export function ProductForm({
               <Field label="SKU">
                 <Input value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} />
               </Field>
+              {tax?.enabled && (
+                <>
+                  <Field label="GST rate">
+                    <select className="input" value={taxRate} onChange={(e) => setTaxRate(e.target.value)}>
+                      <option value="">Store default ({formatRate(tax.defaultRate)})</option>
+                      {GST_RATES.map((r) => <option key={r} value={r}>{formatRate(r)}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="HSN code" hint="4, 6 or 8 digits">
+                    <Input value={hsn} onChange={(e) => setHsn(e.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" />
+                  </Field>
+                </>
+              )}
             </div>
           </Card>
         </div>

@@ -24,6 +24,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       maxPhotos={PLANS[store.plan].photosPerProduct}
       aiEnabled={Boolean(env.anthropicKey)}
       storeSlug={store.slug}
+      tax={{ enabled: store.gstEnabled, defaultRate: store.defaultTaxRate }}
       product={{
         id: product.id,
         slug: product.slug,
@@ -37,6 +38,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         trackStock: product.trackStock,
         lowStockThreshold: product.lowStockThreshold,
         weightGrams: product.weightGrams,
+        taxRate: product.taxRate,
+        hsnCode: product.hsnCode,
         status: product.status,
         featured: product.featured,
         categoryId: product.categoryId,

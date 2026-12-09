@@ -7,6 +7,8 @@ import { parseTheme, type Theme } from "./schema";
 import { defaultThemeFor } from "./templates";
 import { env } from "@/lib/env";
 import type { CardProduct, PoolProduct } from "./shelf";
+import { bestSale, type SaleLike } from "@/lib/pricing";
+import { liveSales } from "@/lib/sales";
 
 /** The theme buyers see (published), or the merchant's working copy (draft). */
 export const resolveTheme = cache(async function resolveTheme(store: Store, mode: "published" | "draft" = "published"): Promise<Theme> {
@@ -31,13 +33,15 @@ export function enforcePlan(theme: Theme, store: Pick<Store, "plan">): Theme {
 export const cardInclude = { images: { take: 2, orderBy: { position: "asc" as const } }, variants: { select: { id: true }, take: 1 } };
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
-export function toCard(p: CardRow): CardProduct {
+/** A product card, with any live flash sale applied (the original price shows struck through). */
+export function toCard(p: CardRow, sales: SaleLike[] = []): CardProduct {
+  const sale = bestSale(p.price, p, sales);
   return {
     id: p.id,
     slug: p.slug,
     name: p.name,
-    price: p.price,
-    compareAtPrice: p.compareAtPrice,
+    price: sale?.price ?? p.price,
+    compareAtPrice: sale ? Math.max(p.compareAtPrice ?? 0, p.price) : p.compareAtPrice,
     stock: p.stock,
     trackStock: p.trackStock,
     image: p.images[0]?.url ?? null,
@@ -62,13 +66,14 @@ export async function loadHomeData(store: Store, theme: Theme, query: CatalogQue
   // The builder preview loads everything so any section the merchant adds renders immediately.
   const needs = (t: string) => opts.everything || visible.some((s) => s.type === t);
 
-  const [categories, banners] = await Promise.all([
+  const [categories, banners, sales] = await Promise.all([
     db.category.findMany({
       where: { storeId: store.id, products: { some: { status: "ACTIVE" } } },
       orderBy: { position: "asc" },
       include: { products: { where: { status: "ACTIVE" }, take: 1, orderBy: { featured: "desc" }, include: { images: { take: 1, orderBy: { position: "asc" } } } } },
     }),
     needs("slideshow") ? db.banner.findMany({ where: { storeId: store.id, active: true }, orderBy: { position: "asc" } }) : Promise.resolve([]),
+    liveSales(store.id),
   ]);
 
   const activeCat = categories.find((c) => c.slug === query.c);
@@ -97,8 +102,8 @@ export async function loadHomeData(store: Store, theme: Theme, query: CatalogQue
   return {
     categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, image: c.products[0]?.images[0]?.url ?? null })),
     banners: banners.map((b) => ({ id: b.id, title: b.title, subtitle: b.subtitle, imageUrl: b.imageUrl, ctaLabel: b.ctaLabel, ctaUrl: b.ctaUrl })),
-    catalog: catalog.map(toCard),
-    pool: pool.map((p): PoolProduct => ({ ...toCard(p), featured: p.featured, views: p.views, categoryId: p.categoryId, createdAt: p.createdAt.getTime() })),
+    catalog: catalog.map((p) => toCard(p, sales)),
+    pool: pool.map((p): PoolProduct => ({ ...toCard(p, sales), featured: p.featured, views: p.views, categoryId: p.categoryId, createdAt: p.createdAt.getTime() })),
     query: { c: activeCat?.slug, q, sort },
   };
 }
@@ -124,5 +129,6 @@ export function toPublicStore(store: Store) {
       terms: Boolean(store.termsPolicy),
     },
     poweredByUrl: env.appUrl,
+    pricesIncludeTax: !store.gstEnabled || store.pricesIncludeTax,
   };
 }

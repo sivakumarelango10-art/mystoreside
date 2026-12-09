@@ -15,6 +15,10 @@ export type PublicStore = {
   email: string | null;
   policies: { returns: boolean; shipping: boolean; privacy: boolean; terms: boolean };
   poweredByUrl: string;
+  /** False when the store adds GST on top at checkout. */
+  pricesIncludeTax: boolean;
+  /** A live flash sale to announce, if the merchant turned its banner on. */
+  sale?: { name: string; label: string; endsAt: string } | null;
 };
 
 type Ctx = { theme: Theme; store: PublicStore; base: string; preview: boolean };

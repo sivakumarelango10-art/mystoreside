@@ -4,6 +4,7 @@ import { ApiError, clientIp, ok, route } from "@/lib/api";
 import { apiPublicStore } from "@/lib/storefront";
 import { rateLimit } from "@/lib/rate-limit";
 import { cardInclude, toCard } from "@/lib/theme/server";
+import { liveSales } from "@/lib/sales";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -19,6 +20,7 @@ export const GET = route<Ctx>(async (req, { params }) => {
   if (parsed.data.length === 0) return ok({ products: [] });
   const rows = await db.product.findMany({ where: { storeId: store.id, status: "ACTIVE", id: { in: parsed.data } }, include: cardInclude });
   // Keep the order the buyer saw them in.
-  const byId = new Map(rows.map((r) => [r.id, toCard(r)]));
+  const sales = await liveSales(store.id);
+  const byId = new Map(rows.map((r) => [r.id, toCard(r, sales)]));
   return ok({ products: parsed.data.map((id) => byId.get(id)).filter(Boolean) });
 });

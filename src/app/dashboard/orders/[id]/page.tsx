@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
+import { ArrowLeft, FileText, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
@@ -119,6 +119,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <MessageCircle className="size-4" /> Message on WhatsApp
               </a>
               <LinkButton href={`/dashboard/orders/labels?ids=${order.id}&per=1`} variant="secondary" className="w-full"><Printer className="size-4" /> Print shipping label</LinkButton>
+              <LinkButton href={`/dashboard/orders/${order.id}/invoice`} variant="secondary" className="w-full"><FileText className="size-4" /> Invoice</LinkButton>
             </div>
           </Card>
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SaleNote } from "./sale-bar";
+
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ChevronRight, RotateCcw, ShieldCheck, Star, Truck } from "lucide-react";
@@ -17,6 +19,7 @@ export type ProductDetailData = {
   description: string | null;
   price: number;
   compareAtPrice: number | null;
+  sale?: { name: string; endsAt: string } | null;
   stock: number;
   trackStock: boolean;
   images: string[];
@@ -64,6 +67,7 @@ export function ProductDetail({ p, related, trust }: { p: ProductDetailData; rel
             whatsapp={store.whatsapp}
             product={{ id: p.id, slug: p.slug, name: p.name, price: p.price, compareAtPrice: p.compareAtPrice, stock: p.stock, trackStock: p.trackStock, image: p.images[0] ?? null, optionName: p.optionName, variants: p.variants }}
           />
+          {p.sale && <SaleNote name={p.sale.name} endsAt={p.sale.endsAt} />}
           <ul className="sf-surface sf-r mt-7 grid gap-2.5 p-5 text-sm">
             <li className="flex items-center gap-3"><ShieldCheck className="text-sp size-4 shrink-0" />{trust.payments}</li>
             {trust.delivery && <li className="flex items-center gap-3"><Truck className="text-sp size-4 shrink-0" />{trust.delivery}</li>}

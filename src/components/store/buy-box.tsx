@@ -21,7 +21,9 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [needOption, setNeedOption] = useState(false);
-  const stickyEnabled = useOptionalStoreTheme()?.theme.product.stickyBar ?? true;
+  const themeCtx = useOptionalStoreTheme();
+  const stickyEnabled = themeCtx?.theme.product.stickyBar ?? true;
+  const inclusive = themeCtx?.store.pricesIncludeTax ?? true;
   const mainCta = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
   useEffect(() => {
@@ -60,7 +62,7 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
           </>
         )}
       </div>
-      <p className="sf-muted mt-1 text-xs">Inclusive of all taxes</p>
+      <p className="sf-muted mt-1 text-xs">{inclusive ? "Inclusive of all taxes" : "GST added at checkout"}</p>
 
       {p.variants.length > 0 && (
         <div className="mt-6">

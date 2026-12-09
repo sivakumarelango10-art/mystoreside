@@ -5,11 +5,12 @@ import { useCart, type CartItem } from "./cart";
 
 export type QuoteLine = {
   productId: string; variantId: string | null; name: string; variantName: string | null; slug: string; imageUrl: string | null;
-  price: number; quantity: number; available: number | null; lineTotal: number;
+  price: number; quantity: number; available: number | null; lineTotal: number; listPrice?: number | null;
 };
 export type Quote = {
   lines: QuoteLine[]; issues: string[]; subtotal: number; discount: number; shipping: number; total: number;
   couponCode: string | null; couponError: string | null;
+  tax: number; taxInclusive: boolean; saleSavings: number; saleNames: string[];
 };
 
 /** Server-priced view of the cart. Also rewrites the local cart when stock or prices changed. */

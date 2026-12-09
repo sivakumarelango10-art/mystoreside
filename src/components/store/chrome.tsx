@@ -7,6 +7,7 @@ import { CartProvider, VisitTracker } from "./cart";
 import { CartDrawer } from "./cart-drawer";
 import { AnnouncementBar, StoreHeader } from "./header";
 import { PromoPopup } from "./promo-popup";
+import { SaleBar } from "./sale-bar";
 import { StoreThemeProvider, useStoreTheme, type PublicStore } from "./theme-context";
 import { backgroundStyle, sanitizeCustomCss, themeVars } from "@/lib/theme/css";
 import { googleFontsHref } from "@/lib/theme/fonts";
@@ -53,6 +54,7 @@ export function StoreChrome({
         <MotionConfig reducedMotion={theme.motion.preset === "none" ? "always" : "user"}>
         <CartProvider slug={store.slug} preview={preview}>
           {!preview && <VisitTracker />}
+          <SaleBar />
           <AnnouncementBar />
           <StoreHeader />
           <main className="flex-1">{children}</main>

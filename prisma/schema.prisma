@@ -211,6 +211,13 @@ model Store {
   media         MediaAsset[]
   themeVersions ThemeVersion[]
   members       StoreMember[]
+  sales         Sale[]
+  /// GST. Off by default; when on, checkout works out tax and orders carry an invoice breakdown.
+  /// Uses gstin and shipFromState (the seller's state) from the shipping settings.
+  gstEnabled        Boolean @default(false)
+  pricesIncludeTax  Boolean @default(true)
+  /// Basis points: 500 = 5%. Used for products without their own rate.
+  defaultTaxRate    Int     @default(0)
   subscribers   Subscriber[]
   reviews       Review[]
   generations   GenerationJob[]
@@ -269,6 +276,9 @@ model Product {
 
   @@unique([storeId, slug])
   @@index([storeId, status])
+  /// Basis points, null = the store's default rate.
+  taxRate           Int?
+  hsnCode           String?
 }
 
 model ProductImage {
@@ -397,6 +407,13 @@ model Order {
   @@unique([storeId, number])
   @@index([storeId, status])
   @@index([storeId, createdAt])
+  /// Tax included in (or added to) the total, and how it splits.
+  taxTotal     Int     @default(0)
+  taxInclusive Boolean @default(true)
+  cgst         Int     @default(0)
+  sgst         Int     @default(0)
+  igst         Int     @default(0)
+  saleNames    String[]
 }
 
 model OrderItem {
@@ -412,6 +429,11 @@ model OrderItem {
   imageUrl    String?
   price       Int
   quantity    Int
+  /// What the line cost before a flash sale, if one applied.
+  listPrice   Int?
+  taxRate     Int     @default(0)
+  taxAmount   Int     @default(0)
+  hsnCode     String?
 }
 
 model OrderEvent {
@@ -677,4 +699,32 @@ model AuditLog {
 
   @@index([storeId, createdAt])
   @@index([createdAt])
+}
+
+enum SaleScope {
+  ALL
+  CATEGORIES
+  PRODUCTS
+}
+
+/// A time-boxed price cut shown across the storefront and honoured at checkout.
+model Sale {
+  id           String     @id @default(cuid())
+  storeId      String
+  store        Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name         String
+  type         DiscountType
+  /// Percent (1-90) or paise off.
+  value        Int
+  scope        SaleScope  @default(ALL)
+  categoryIds  String[]
+  productIds   String[]
+  startsAt     DateTime
+  endsAt       DateTime
+  active       Boolean    @default(true)
+  /// Shows a countdown bar on the storefront while live.
+  showBanner   Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  @@index([storeId, endsAt])
 }

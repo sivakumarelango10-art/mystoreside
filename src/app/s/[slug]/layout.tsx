@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { bannerSale } from "@/lib/sales";
 import { notFound } from "next/navigation";
 import { getStoreBySlug, storeUrl } from "@/lib/storefront";
 import { StoreChrome } from "@/components/store/chrome";
@@ -37,7 +38,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
   }
   const theme = enforcePlan(await resolveTheme(store), store);
   return (
-    <StoreChrome store={toPublicStore(store)} theme={theme}>
+    <StoreChrome store={{ ...toPublicStore(store), sale: await bannerSale(store.id) }} theme={theme}>
       {children}
     </StoreChrome>
   );

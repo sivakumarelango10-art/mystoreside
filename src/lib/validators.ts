@@ -141,6 +141,9 @@ export const productSchema = z.object({
   trackStock: z.boolean().default(true),
   lowStockThreshold: z.number().int().min(0).max(10_000).default(3),
   weightGrams: z.number().int().min(0).max(100_000).default(250),
+  /** Basis points; null uses the store's default GST rate. */
+  taxRate: z.number().int().min(0).max(4000).nullable().optional(),
+  hsnCode: z.string().trim().regex(/^(\d{4}|\d{6}|\d{8})?$/, "HSN codes are 4, 6 or 8 digits").max(8).nullable().optional(),
   status: z.enum(["ACTIVE", "DRAFT"]).default("ACTIVE"),
   featured: z.boolean().default(false),
   categoryId: z.string().nullable().optional(),

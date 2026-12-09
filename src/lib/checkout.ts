@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma, Store } from "@prisma/client";
 import { db } from "./db";
 import { ApiError } from "./api";
-import { couponDiscount, couponProblem, shippingFee } from "./pricing";
+import { bestSale, computeTax, couponDiscount, couponProblem, saleLive, shippingFee } from "./pricing";
 import { PLANS, startOfMonth } from "./plans";
 import { randomToken } from "./crypto";
 import { notifyMerchant } from "./notify";
@@ -22,6 +22,12 @@ export type QuoteLine = {
   available: number | null; // null = not tracked
   lineTotal: number;
   weightGrams: number;
+  /** Price before a flash sale, when one applied. */
+  listPrice: number | null;
+  saleName: string | null;
+  taxRate: number;
+  hsnCode: string | null;
+  tax: number;
 };
 
 export type Quote = {
@@ -34,16 +40,25 @@ export type Quote = {
   weightGrams: number;
   couponCode: string | null;
   couponError: string | null;
+  /** GST on the goods. Included in the prices when taxInclusive, otherwise part of total. */
+  tax: number;
+  taxInclusive: boolean;
+  /** How much the buyer saved through flash sales. */
+  saleSavings: number;
+  saleNames: string[];
 };
 
 type Tx = Prisma.TransactionClient | typeof db;
 
 export async function quoteCart(
-  store: Pick<Store, "id" | "shippingMode" | "flatShippingFee" | "freeShippingAbove">,
+  store: Pick<Store, "id" | "shippingMode" | "flatShippingFee" | "freeShippingAbove" | "gstEnabled" | "pricesIncludeTax" | "defaultTaxRate">,
   items: CartLine[],
   couponCode?: string | null,
   tx: Tx = db,
 ): Promise<Quote> {
+  const now = new Date();
+  // Read inside the same transaction as the order, so the price charged is the price the sale gave.
+  const sales = (await tx.sale.findMany({ where: { storeId: store.id, active: true, startsAt: { lte: now }, endsAt: { gt: now } } })).filter((s) => saleLive(s, now));
   const merged = new Map<string, CartLine>();
   for (const it of items) {
     const key = `${it.productId}:${it.variantId ?? ""}`;
@@ -83,7 +98,9 @@ export async function quoteCart(
       issues.push(`Only ${available} left of ${p.name}${variant ? ` (${variant.name})` : ""}. Quantity updated.`);
       quantity = available;
     }
-    const price = variant?.price ?? p.price;
+    const base = variant?.price ?? p.price;
+    const sale = bestSale(base, p, sales, now);
+    const price = sale?.price ?? base;
     lines.push({
       productId: p.id,
       variantId: variant?.id ?? null,
@@ -96,6 +113,11 @@ export async function quoteCart(
       available,
       lineTotal: price * quantity,
       weightGrams: p.weightGrams * quantity,
+      listPrice: sale ? base : null,
+      saleName: sale?.sale.name ?? null,
+      taxRate: store.gstEnabled ? (p.taxRate ?? store.defaultTaxRate) : 0,
+      hsnCode: p.hsnCode,
+      tax: 0,
     });
   }
 
@@ -120,16 +142,25 @@ export async function quoteCart(
 
   const slabs = store.shippingMode === "WEIGHT" ? await tx.weightSlab.findMany({ where: { storeId: store.id } }) : [];
   const shipping = shippingFee(store, subtotal - discount, weightGrams, slabs);
+  // The split between CGST/SGST and IGST needs the address, so placeOrder works it out; the amount doesn't.
+  const taxInclusive = store.pricesIncludeTax;
+  const t = store.gstEnabled ? computeTax(lines.map((l) => ({ lineTotal: l.lineTotal, rate: l.taxRate })), discount, { inclusive: taxInclusive, sellerState: null, buyerState: null }) : null;
+  if (t) lines.forEach((l, i) => (l.tax = t.perLine[i]));
+  const tax = t?.total ?? 0;
   return {
     lines,
     issues,
     subtotal,
     discount,
     shipping,
-    total: subtotal - discount + shipping,
+    total: subtotal - discount + shipping + (taxInclusive ? 0 : tax),
     weightGrams,
     couponCode: appliedCode,
     couponError,
+    tax,
+    taxInclusive,
+    saleSavings: lines.reduce((s, l) => s + (l.listPrice ? (l.listPrice - l.price) * l.quantity : 0), 0),
+    saleNames: [...new Set(lines.map((l) => l.saleName).filter((n): n is string => Boolean(n)))],
   };
 }
 
@@ -149,6 +180,12 @@ export type PlaceOrderInput = {
   cartToken?: string;
   source?: string;
 };
+
+/** CGST + SGST when the buyer is in the seller's state, IGST otherwise. */
+function splitTax(q: Quote, sellerState: string | null, buyerState: string) {
+  const t = computeTax(q.lines.map((l) => ({ lineTotal: l.lineTotal, rate: l.taxRate })), q.discount, { inclusive: q.taxInclusive, sellerState, buyerState });
+  return { cgst: t.cgst, sgst: t.sgst, igst: t.igst };
+}
 
 export async function placeOrder(store: Store, input: PlaceOrderInput) {
   if (store.status !== "ACTIVE") throw new ApiError(403, "This store is not accepting orders right now.");
@@ -258,6 +295,10 @@ export async function placeOrder(store: Store, input: PlaceOrderInput) {
           total: quote.total,
           couponCode: quote.couponCode,
           weightGrams: quote.weightGrams,
+          taxTotal: quote.tax,
+          taxInclusive: quote.taxInclusive,
+          ...(quote.tax > 0 ? splitTax(quote, store.shipFromState, input.state) : {}),
+          saleNames: quote.saleNames,
           paymentMethod: input.paymentMethod,
           source: input.source ?? "direct",
           items: {
@@ -269,6 +310,10 @@ export async function placeOrder(store: Store, input: PlaceOrderInput) {
               imageUrl: l.imageUrl,
               price: l.price,
               quantity: l.quantity,
+              listPrice: l.listPrice,
+              taxRate: l.taxRate,
+              taxAmount: l.tax,
+              hsnCode: l.hsnCode,
             })),
           },
           events: { create: { message: `Order placed · ${input.paymentMethod === "COD" ? "Cash on delivery" : input.paymentMethod === "UPI" ? "UPI" : "Online payment"}` } },

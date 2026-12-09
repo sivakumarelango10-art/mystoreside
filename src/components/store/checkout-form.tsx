@@ -191,7 +191,10 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
                   <div className="line-clamp-2">{l.name}</div>
                   {l.variantName && <div className="text-xs text-muted">{l.variantName}</div>}
                 </div>
-                <div className="tabular-nums">{formatINR(l.lineTotal)}</div>
+                <div className="text-right tabular-nums">
+                  {"listPrice" in l && typeof l.listPrice === "number" ? <div className="sf-muted text-xs line-through">{formatINR(l.listPrice * l.quantity)}</div> : null}
+                  {formatINR(l.lineTotal)}
+                </div>
               </li>
             ))}
           </ul>
@@ -214,7 +217,10 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
             <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="tabular-nums">{formatINR(quote?.subtotal ?? cart.subtotal)}</dd></div>
             {quote && quote.discount > 0 && <div className="flex justify-between text-ok"><dt>Discount</dt><dd className="tabular-nums">−{formatINR(quote.discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd className="tabular-nums">{loading ? "…" : quote?.shipping ? formatINR(quote.shipping) : "Free"}</dd></div>
+            {quote && quote.tax > 0 && !quote.taxInclusive && <div className="flex justify-between"><dt className="text-muted">GST</dt><dd className="tabular-nums">{formatINR(quote.tax)}</dd></div>}
             <div className="flex justify-between border-t border-black/10 pt-3 text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatINR(quote?.total ?? cart.subtotal)}</dd></div>
+            {quote && quote.tax > 0 && quote.taxInclusive && <p className="text-right text-xs text-muted">Includes {formatINR(quote.tax)} GST</p>}
+            {quote && quote.saleSavings > 0 && <p className="text-right text-xs font-semibold text-ok">You save {formatINR(quote.saleSavings)} in the {quote.saleNames.join(" and ")}</p>}
           </dl>
           {formError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-bad">{formError}</p>}
           <button type="submit" disabled={placing || loading || methods.length === 0} className="sf-btn flex h-13 w-full items-center justify-center gap-2 text-base font-semibold disabled:opacity-50">
