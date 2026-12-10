@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X, UserRound } from "lucide-react";
 import { WishlistLink } from "./wishlist";
 import { useCart } from "./cart";
 import { useStoreTheme } from "./theme-context";
@@ -71,6 +71,11 @@ export function StoreHeader() {
         </button>
       )}
       <WishlistLink />
+      {store.accounts && (
+        <Link href={`${base}/account`} className="hidden rounded-full p-2.5 transition hover:bg-black/5 sm:block" aria-label="Your account and orders">
+          <UserRound className="size-5" />
+        </Link>
+      )}
       <button onClick={() => setDrawerOpen(true)} className="relative rounded-full p-2.5 transition hover:bg-black/5" aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}>
         <motion.span key={bump} className="block" initial={bump ? { rotate: -14, scale: 1.25 } : false} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 12 }}>
           <ShoppingBag className="size-5" />
@@ -176,6 +181,11 @@ export function StoreHeader() {
                   </motion.li>
                 ))}
               </ul>
+              {store.accounts && (
+                <Link href={`${base}/account`} onClick={() => setMenuOpen(false)} className="mt-6 flex items-center gap-2 border-t border-black/10 pt-5 font-semibold">
+                  <UserRound className="size-5" /> Your account and orders
+                </Link>
+              )}
             </motion.nav>
           </>
         )}

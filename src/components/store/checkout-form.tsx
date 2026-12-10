@@ -15,7 +15,9 @@ const STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Prades
 
 type Method = "UPI" | "RAZORPAY" | "COD";
 
-export function CheckoutForm({ base, payments, storeName }: { base: string; payments: { upi: boolean; cod: boolean; razorpay: boolean }; storeName: string }) {
+type Prefill = Partial<Record<"customerName" | "phone" | "email" | "addressLine1" | "addressLine2" | "city" | "state" | "pincode", string>>;
+
+export function CheckoutForm({ base, payments, storeName, prefill, signedInAs }: { base: string; payments: { upi: boolean; cod: boolean; razorpay: boolean }; storeName: string; prefill?: Prefill; signedInAs?: string | null }) {
   const cart = useCart();
   const router = useRouter();
   const [coupon, setCoupon] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
   const { quote, loading } = useQuote(coupon);
   const methods = ([["UPI", payments.upi], ["RAZORPAY", payments.razorpay], ["COD", payments.cod]] as const).filter(([, on]) => on).map(([m]) => m);
   const [method, setMethod] = useState<Method>(methods[0] ?? "COD");
-  const [f, setF] = useState({ customerName: "", phone: "", email: "", addressLine1: "", addressLine2: "", city: "", state: "", pincode: "", note: "" });
+  const [f, setF] = useState({ customerName: "", phone: "", email: "", addressLine1: "", addressLine2: "", city: "", state: "", pincode: "", note: "", ...prefill });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
@@ -32,8 +34,10 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("sh_addr") ?? "null");
-      if (saved) setF((x) => ({ ...x, ...saved, note: "" }));
+      // An address saved on this device wins, but a signed-in shopper keeps their account email so the order shows up in their account.
+      if (saved) setF((x) => ({ ...x, ...saved, note: "", ...(signedInAs ? { email: signedInAs } : {}) }));
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -135,7 +139,9 @@ export function CheckoutForm({ base, payments, storeName }: { base: string; paym
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="sm:col-span-2"><span className="sr-only">Full name</span><input autoComplete="name" placeholder="Full name" value={f.customerName} onChange={set("customerName")} onBlur={saveContact} className={inputCls("customerName")} /><Err k="customerName" /></label>
               <label><span className="sr-only">Mobile</span><input autoComplete="tel-national" inputMode="tel" placeholder="Mobile number (for delivery updates)" value={f.phone} onChange={set("phone")} onBlur={saveContact} className={inputCls("phone")} /><Err k="phone" /></label>
-              <label><span className="sr-only">Email</span><input autoComplete="email" type="email" placeholder="Email (optional)" value={f.email} onChange={set("email")} onBlur={saveContact} className={inputCls("email")} /><Err k="email" /></label>
+              <label><span className="sr-only">Email</span><input autoComplete="email" type="email" placeholder="Email (optional)" value={f.email} onChange={set("email")} onBlur={saveContact} className={inputCls("email")} /><Err k="email" />
+                {signedInAs && <span className="sf-muted mt-1 block text-xs">{f.email.trim().toLowerCase() === signedInAs ? "This order will show in your account." : `Use ${signedInAs} to see this order in your account.`}</span>}
+              </label>
             </div>
           </section>
           <section>

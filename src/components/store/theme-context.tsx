@@ -17,6 +17,8 @@ export type PublicStore = {
   poweredByUrl: string;
   /** False when the store adds GST on top at checkout. */
   pricesIncludeTax: boolean;
+  /** Shopper sign-in is available (needs email delivery in production). */
+  accounts?: boolean;
   /** A live flash sale to announce, if the merchant turned its banner on. */
   sale?: { name: string; label: string; endsAt: string } | null;
 };

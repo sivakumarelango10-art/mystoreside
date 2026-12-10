@@ -13,10 +13,12 @@ type Props = {
   shopUrl: string;
   loyalty: { points: number; pointValue: number; minRedeem: number; earnPer100: number; pending: number } | null;
   referral: { percent: number; reward: number; code: string | null } | null;
+  /** Whether `pending` is for one order (order page) or all orders on the way (account page). */
+  pendingScope?: "order" | "account";
 };
 
 /** Points balance, redeem-for-coupon, and the shopper's referral code, on their order page. */
-export function RewardsCard({ token, coupons, storeName, shopUrl, loyalty, referral }: Props) {
+export function RewardsCard({ token, coupons, storeName, shopUrl, loyalty, referral, pendingScope = "order" }: Props) {
   const [points, setPoints] = useState(loyalty?.points ?? 0);
   const [use, setUse] = useState(loyalty ? Math.max(loyalty.minRedeem, Math.min(points, loyalty.points)) : 0);
   const [coupon, setCoupon] = useState<{ code: string; value: number } | null>(null);
@@ -56,7 +58,7 @@ export function RewardsCard({ token, coupons, storeName, shopUrl, loyalty, refer
           </div>
           <p className="mt-1 text-xs text-muted">
             You earn {loyalty.earnPer100} points for every ₹100 you spend, once the order is delivered.
-            {loyalty.pending > 0 && ` This order will add ${loyalty.pending} when it arrives.`}
+            {loyalty.pending > 0 && (pendingScope === "order" ? ` This order will add ${loyalty.pending} when it arrives.` : ` Orders on their way will add ${loyalty.pending} when they arrive.`)}
           </p>
           {coupons.filter((c) => c.code !== coupon?.code).length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">

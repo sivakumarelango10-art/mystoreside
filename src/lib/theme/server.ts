@@ -1,3 +1,4 @@
+import { shopperAccountsAvailable } from "../shopper";
 import "server-only";
 import { cache } from "react";
 import type { Prisma, Store } from "@prisma/client";
@@ -130,5 +131,6 @@ export function toPublicStore(store: Store) {
     },
     poweredByUrl: env.appUrl,
     pricesIncludeTax: !store.gstEnabled || store.pricesIncludeTax,
+    accounts: shopperAccountsAvailable(),
   };
 }

@@ -23,13 +23,13 @@ The build followed the Craft Anything workflow (plan, review against the brief, 
 | Loyalty and referrals | Done: points on delivered orders (taken back on cancel or refund, never below zero), redeemed for a coupon only that buyer can use; referral codes for friends' first orders, with the referrer rewarded on delivery | `/dashboard/loyalty`, `src/lib/loyalty.ts` |
 | Scaling | Done: shared rate limits on Upstash Redis (per-instance without it), a global per-IP API budget, health checks (`/api/health`, `/api/health/ready`), a database-backed job queue with retries and dead letters, circuit breakers, structured logs | `src/lib/rate-limit.ts`, `src/lib/queue.ts`, `src/lib/breaker.ts` |
 | Security and isolation | Done: every query scoped to the signed-in store; staff checks fail closed; an audit log for money, access, legal and settings changes | see section 3 |
+| Shopper accounts | Done: per-store sign-in with a 6-digit email code (no passwords), order history for that email, rewards, checkout prefill. Hidden in production until email is configured. | `/s/[slug]/account`, `src/lib/shopper.ts` |
 | Legal pages | Done: Privacy Policy (24 sections) and Terms (27 sections), versioned, editable in admin, with placeholders where business details are needed. Nothing was invented; consent and versions are recorded at signup. | `/privacy`, `/terms`, admin "Legal" tab |
 
 ## 2. Not done, or only partly done
 
 These were in the master prompt or roadmap and are **not** finished:
 
-- **Customer accounts** (shopper login and order history). Rewards work through the private order link instead.
 - **Custom domains.** These need a Vercel API token and a domain-verification flow.
 - **Multi-store per owner.** The store switcher handles owned and staff stores, but onboarding still allows one owned store.
 - **Collections, bundles, customer groups, a general discount-rules engine.** Coupons and flash sales cover common cases; coupons stack on top of sales.
@@ -67,6 +67,12 @@ Known limitations of what did ship:
 - Sale prices, tax and coupon rules are recomputed inside the order transaction.
 - Referral codes can't be used by their owner, points coupons work only for their buyer, and referral codes work on first orders only.
 - Point balances are changed with guarded atomic updates, and each order can earn once (unique ledger key).
+
+**Shopper sign-in:**
+- Codes are 6 digits, stored only as an HMAC, valid for 10 minutes and single-use, with 5 tries before the code dies (counted atomically).
+- Code requests are capped at 5 per email per hour and 20 per IP per hour; checks are capped at 30 per IP per hour.
+- Each store has its own session cookie (httpOnly, SameSite=Lax), and sessions are tied to the store. A token replayed as another store's cookie was refused.
+- Sign-out deletes the session on the server, so an old cookie stops working.
 
 **Email:**
 - Unsubscribe links carry an HMAC of the subscriber id, checked with a constant-time compare.

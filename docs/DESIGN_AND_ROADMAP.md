@@ -50,7 +50,7 @@ Already in Storehub: products/variants/categories, CSV import, orders, labels, c
 | Per-store favicon | All | Brand | S | 1 | Shipped |
 | AI Studio (Higgsfield images/video, optional) | Shopify Magic, Wix AI | Differentiation | M | 1 | Shipped |
 | Flash sales (scheduled sale price) | Shopify, BigCommerce | Conversion | M | 2 | Shipped |
-| Customer accounts + order history | All | Retention | L | 2 | Not started (rewards live on the order link for now) |
+| Customer accounts + order history | All | Retention | L | 2 | Shipped: email-code sign-in, order history, rewards |
 | Email campaigns to subscribers | Shopify Email, Wix | Retention | L (needs ESP) | 2 | Shipped (SMTP) |
 | Loyalty points / referrals | Apps | Retention | L | 3 | Shipped |
 | Staff accounts + permissions | Shopify, BigCommerce | Productivity | L | 2 | Shipped |

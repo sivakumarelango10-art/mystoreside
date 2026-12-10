@@ -235,6 +235,7 @@ model Store {
   invoices          BillingInvoice[]
   tickets           SupportTicket[]
   aiUsages          AiUsage[]
+  shopperAccounts   ShopperAccount[]
 
   @@index([ownerId])
 }
@@ -833,4 +834,44 @@ model AiUsage {
 
   @@index([storeId, createdAt])
   @@index([createdAt])
+}
+
+/// A shopper's sign-in for one store. Shoppers prove they own the email with a one-time code; no passwords.
+model ShopperAccount {
+  id          String           @id @default(cuid())
+  storeId     String
+  store       Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Lower-cased.
+  email       String
+  name        String?
+  createdAt   DateTime         @default(now())
+  lastLoginAt DateTime?
+  sessions    ShopperSession[]
+
+  @@unique([storeId, email])
+}
+
+model ShopperSession {
+  id        String         @id @default(cuid())
+  accountId String
+  account   ShopperAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  tokenHash String         @unique
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+
+  @@index([accountId])
+}
+
+/// One-time sign-in codes. Only a hash is stored; a code dies after 10 minutes, 5 wrong tries or one use.
+model ShopperLoginCode {
+  id        String    @id @default(cuid())
+  storeId   String
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([storeId, email, createdAt])
 }

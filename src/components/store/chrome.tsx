@@ -112,6 +112,7 @@ function StoreFooter() {
           <h3 className="text-sm font-semibold opacity-60">Help</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href={`${base}/track`} className="sf-link">Track your order</Link></li>
+            {store.accounts && <li><Link href={`${base}/account`} className="sf-link">Your account</Link></li>}
             {f.showPolicies && policies.map(([k]) => <li key={k}><Link href={`${base}/policy/${k}`} className="sf-link">{label[k]} policy</Link></li>)}
           </ul>
         </div>
