@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Plus, Star } from "lucide-react";
 import { WishlistButton } from "./wishlist";
 import { formatINR } from "@/lib/money";
@@ -23,19 +23,40 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
   const reduce = useReducedMotion();
   const hover = ctx?.theme.motion.hover ?? "lift";
   const [added, setAdded] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
 
   const style = listing?.cardStyle ?? "clean";
   const ratio = RATIO[listing?.ratio ?? (large ? "portrait" : "square")];
   const soldOut = p.trackStock && p.stock <= 0;
   const off = p.compareAtPrice && p.compareAtPrice > p.price ? Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100) : 0;
   const href = `${base}/p/${p.slug}`;
-  const canQuickAdd = (listing?.quickAdd ?? true) && !soldOut && !p.hasVariants;
+  const variants = p.variants ?? [];
+  // Products with sizes get the same + button; it opens a size picker instead of adding straight away.
+  const canQuickAdd = (listing?.quickAdd ?? true) && !soldOut && (!p.hasVariants || variants.length > 0);
+  const option = (p.optionName || "option").toLowerCase();
+
+  useEffect(() => {
+    if (!picking) return;
+    pickerRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    const close = (e: PointerEvent) => { if (!pickerRef.current?.parentElement?.contains(e.target as Node)) setPicking(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicking(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [picking]);
   const swap = (listing?.hoverSwap ?? true) && p.hoverImage;
 
   function quickAdd(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    cart.add({ productId: p.id, variantId: null, quantity: 1, name: p.name, variantName: null, price: p.price, imageUrl: p.image, slug: p.slug });
+    if (variants.length) return setPicking((x) => !x);
+    addToCart(null);
+  }
+
+  function addToCart(v: (typeof variants)[number] | null) {
+    setPicking(false);
+    cart.add({ productId: p.id, variantId: v?.id ?? null, quantity: 1, name: p.name, variantName: v?.name ?? null, price: v?.price ?? p.price, imageUrl: p.image, slug: p.slug });
     if (!cart.preview) track(cart.slug, "ADD_TO_CART", cart.visitorId, cart.source, p.id);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
@@ -102,15 +123,57 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
       </Link>
       <WishlistButton productId={p.id} name={p.name} className="absolute top-2.5 right-2.5 size-9" />
       {canQuickAdd && (
-        <motion.button
-          type="button"
-          onClick={quickAdd}
-          aria-label={`Add ${p.name} to cart`}
-          whileTap={{ scale: 0.85 }}
-          className="sf-btn absolute top-14 right-2.5 grid size-9 place-items-center !rounded-full shadow-lg shadow-black/15 transition md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
-        >
-          {added ? <Check className="size-4" /> : <Plus className="size-4" />}
-        </motion.button>
+        <div className="absolute top-14 right-2.5 z-10 flex flex-col items-end">
+          <motion.button
+            type="button"
+            onClick={quickAdd}
+            aria-label={variants.length ? `Choose a ${option} and add ${p.name} to cart` : `Add ${p.name} to cart`}
+            aria-expanded={variants.length ? picking : undefined}
+            aria-haspopup={variants.length ? "true" : undefined}
+            whileTap={{ scale: 0.85 }}
+            className={cn(
+              "sf-btn grid size-9 place-items-center !rounded-full shadow-lg shadow-black/15 transition md:focus-visible:translate-y-0 md:focus-visible:opacity-100",
+              !picking && "md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100",
+            )}
+          >
+            {added ? <Check className="size-4" /> : <Plus className={cn("size-4 transition-transform duration-200", picking && "rotate-45")} />}
+          </motion.button>
+          <AnimatePresence>
+            {picking && (
+              <motion.div
+                ref={pickerRef}
+                role="group"
+                aria-label={`Choose a ${option}`}
+                initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                transition={{ duration: 0.16 }}
+                style={{ transformOrigin: "top right" }}
+                className="sf-r-sm mt-2 w-44 bg-[var(--sf-bg)] text-[var(--sf-text)] max-w-[calc(100vw-2rem)] border border-[var(--sf-line)] p-2.5 shadow-xl shadow-black/15"
+              >
+                <p className="sf-muted mb-2 text-xs font-medium">Choose a {option}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {variants.map((v) => {
+                    const out = p.trackStock && v.stock <= 0;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        disabled={out}
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(v); }}
+                        aria-label={`${v.name}${v.price != null && v.price !== p.price ? `, ${formatINR(v.price)}` : ""}${out ? ", sold out" : ""}`}
+                        className="sf-r-sm min-h-9 min-w-9 border border-[var(--sf-line)] px-2.5 text-xs font-semibold transition hover:border-[var(--sf-text)] disabled:cursor-not-allowed disabled:line-through disabled:opacity-40"
+                      >
+                        {v.name}
+                        {v.price != null && v.price !== p.price && <span className="sf-muted ml-1 font-normal tabular-nums">{formatINR(v.price)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       )}
     </motion.div>
   );

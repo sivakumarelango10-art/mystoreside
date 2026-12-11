@@ -9,14 +9,19 @@ import { Button, Field, Input } from "@/components/ui";
 export function PasswordForms({ mode, token }: { mode: "forgot" | "reset"; token?: string }) {
   const router = useRouter();
   const [value, setValue] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError(null);
+    if (mode === "reset" && value !== confirm) {
+      setError("The two passwords don't match.");
+      return;
+    }
+    setBusy(true);
     try {
       if (mode === "forgot") {
         await api("/api/auth/forgot", { body: { email: value } });
@@ -51,9 +56,14 @@ export function PasswordForms({ mode, token }: { mode: "forgot" | "reset"; token
         <p className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-bad">This link is missing its token. <Link href="/forgot-password" className="underline">Ask for a new one.</Link></p>
       ) : (
         <form onSubmit={submit} className="mt-8 space-y-4">
-          <Field label={mode === "forgot" ? "Email" : "New password"}>
+          <Field label={mode === "forgot" ? "Email" : "Create new password"}>
             <Input type={mode === "forgot" ? "email" : "password"} autoComplete={mode === "forgot" ? "email" : "new-password"} value={value} onChange={(e) => setValue(e.target.value)} required />
           </Field>
+          {mode === "reset" && (
+            <Field label="Confirm new password" error={confirm && confirm !== value ? "Passwords don't match yet" : null}>
+              <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required aria-invalid={Boolean(confirm) && confirm !== value} />
+            </Field>
+          )}
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-bad">{error}</p>}
           <Button type="submit" variant="brand" size="lg" className="w-full" loading={busy}>{mode === "forgot" ? "Send reset link" : "Save password"}</Button>
         </form>

@@ -4,7 +4,8 @@ import { Check, IndianRupee, Minus, MessageCircle, Printer, ShoppingCart, Sparkl
 import { LinkButton } from "@/components/ui";
 import { Magnetic, Reveal, Stagger, StaggerItem, Tilt } from "@/components/motion";
 import { Rise, WordsIn } from "@/components/rise";
-import { Faq, HeroPhone, ReorderDemo, Steps, TemplateSwitcher, TypingDemo } from "@/components/marketing/home";
+import { Faq, ReorderDemo, Steps, TemplateSwitcher, TypingDemo } from "@/components/marketing/home";
+import { HeroPhone } from "@/components/marketing/hero-phone";
 import { PLANS, planOrder } from "@/lib/plans";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";

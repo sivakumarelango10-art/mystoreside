@@ -3,7 +3,7 @@ import type { Prisma, Store } from "@prisma/client";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { publicPaymentInfo } from "@/lib/storefront";
-import { toCard } from "./server";
+import { cardInclude, toCard } from "./server";
 import { bestSale } from "@/lib/pricing";
 import { liveSales } from "@/lib/sales";
 import type { ProductDetailData, TrustInfo } from "@/components/store/product-detail";
@@ -16,7 +16,7 @@ export async function loadProductDetail(store: Store, p: FullProduct) {
     where: { storeId: store.id, status: "ACTIVE", id: { not: p.id }, ...(p.categoryId ? { categoryId: p.categoryId } : {}) },
     take: 4,
     orderBy: { views: "desc" },
-    include: { images: { take: 2, orderBy: { position: "asc" } }, variants: { select: { id: true }, take: 1 } },
+    include: cardInclude,
   });
   const reviews = p.ratingCount > 0
     ? await db.review.findMany({ where: { productId: p.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, name: true, rating: true, body: true, reply: true, createdAt: true } })

@@ -2,151 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { BadgeCheck, CheckCheck, ChevronDown, Package, QrCode, Share2, ShoppingBag, Store } from "lucide-react";
+import { ChevronDown, Package, QrCode, Share2, ShoppingBag, Store } from "lucide-react";
 import { TEMPLATES, templateTheme } from "@/lib/theme/templates";
 import { headingFont } from "@/lib/theme/fonts";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* ─────────────── Hero: a DM thread turns into a shop, then an order ─────────────── */
-
-const CHAT = [
-  { me: false, text: "Hi! Price of the blue kurta?" },
-  { me: false, text: "Is size M there? Do you ship to Pune?" },
-  { me: true, text: "Everything's here, sizes and prices too" },
-];
+/** Sample products for the template preview below. */
 const PRODUCTS = [
   ["#E9B9A0", "Block-print kurta", "₹899"],
   ["#B9D1C2", "Cotton dupatta", "₹449"],
   ["#D6C3E6", "Silk-blend saree", "₹2,499"],
   ["#F1DCA6", "Jhumka set", "₹349"],
 ];
-
-export function HeroPhone() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion();
-  const [phase, setPhase] = useState(0); // 0 chat, 1 store, 2 order
-
-  useEffect(() => {
-    if (reduce) return setPhase(2);
-    if (!inView) return;
-    const durations = [3600, 3800, 3400];
-    const t = setTimeout(() => setPhase((p) => (p + 1) % 3), durations[phase]);
-    return () => clearTimeout(t);
-  }, [phase, inView, reduce]);
-
-  return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[330px] [perspective:1400px]">
-      <motion.div
-        initial={{ opacity: 0, y: 40, rotateY: -14, rotateX: 6 }}
-        animate={{ opacity: 1, y: 0, rotateY: -8, rotateX: 4 }}
-        transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-        className="relative rounded-[2.6rem] bg-ink p-2.5 shadow-[0_50px_100px_-30px_rgb(0_0_0/0.6)]"
-      >
-        <div className="relative h-[560px] overflow-hidden rounded-[2.1rem] bg-[#ECE5DD] text-ink">
-          <div className="absolute top-2 left-1/2 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-ink" />
-          <AnimatePresence mode="wait" initial={false}>
-            {phase === 0 ? (
-              <motion.div key="chat" className="absolute inset-0 flex flex-col" exit={{ opacity: 0, scale: 0.96, filter: "blur(6px)" }} transition={{ duration: 0.45 }}>
-                <div className="flex items-center gap-2.5 bg-[#075E54] px-4 pt-9 pb-3 text-white">
-                  <span className="grid size-8 place-items-center rounded-full bg-white/20 text-xs font-bold">P</span>
-                  <div>
-                    <p className="text-sm font-semibold">Priya</p>
-                    <p className="text-[10px] text-white/70">online</p>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col justify-end gap-2 p-3">
-                  {CHAT.map((m, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 14, scale: 0.9 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: 0.25 + i * 0.7, type: "spring", stiffness: 380, damping: 26 }}
-                      className={cn("max-w-[80%] rounded-xl px-3 py-2 text-[13px] shadow-sm", m.me ? "self-end rounded-br-sm bg-[#DCF8C6]" : "self-start rounded-bl-sm bg-white")}
-                    >
-                      {m.text}
-                    </motion.div>
-                  ))}
-                  <motion.div
-                    initial={{ opacity: 0, y: 14, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: 2.4, type: "spring", stiffness: 380, damping: 26 }}
-                    className="self-end overflow-hidden rounded-xl rounded-br-sm bg-[#DCF8C6] shadow-sm"
-                  >
-                    <div className="flex items-center gap-2 bg-white/60 px-3 py-2">
-                      <span className="grid size-7 place-items-center rounded-md bg-brand text-[11px] font-bold text-white">T</span>
-                      <div className="text-[11px] leading-tight">
-                        <p className="font-semibold">Threads & Co.</p>
-                        <p className="text-ink/60">threads.storehub.in</p>
-                      </div>
-                    </div>
-                    <p className="flex items-center justify-end gap-1 px-3 py-1.5 text-[13px] font-medium text-[#027EB5]">
-                      Tap to shop <CheckCheck className="size-3.5 text-[#34B7F1]" />
-                    </p>
-                  </motion.div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div key="store" className="absolute inset-0 overflow-hidden bg-white" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: EASE }}>
-                <div className="bg-night px-4 pt-9 pb-1.5 text-center text-[10px] font-medium text-mist">Free shipping above ₹999, COD available</div>
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <span className="grid size-7 place-items-center rounded-lg bg-brand text-xs font-bold text-white">T</span>
-                  <span className="font-logo font-bold">Threads & Co.</span>
-                  <ShoppingBag className="ml-auto size-4" />
-                </div>
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }} className="mx-3 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-[#9C3608] p-4 text-white">
-                  <p className="font-display text-xl leading-tight font-bold">Festive edit is live</p>
-                  <span className="mt-2.5 inline-block rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-ink">Shop now</span>
-                </motion.div>
-                <div className="grid grid-cols-2 gap-3 p-3">
-                  {PRODUCTS.map(([c, n, p], i) => (
-                    <motion.div key={n} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.09, duration: 0.45, ease: EASE }} className="relative">
-                      <div className="aspect-square rounded-xl" style={{ background: c }} />
-                      {i === 0 && (
-                        <motion.span
-                          className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-brand text-xs text-white"
-                          animate={phase === 1 ? { scale: [1, 1, 1.35, 1] } : {}}
-                          transition={{ delay: 1.6, duration: 0.5 }}
-                        >
-                          +
-                        </motion.span>
-                      )}
-                      <p className="mt-1.5 text-[11px] text-ink-2">{n}</p>
-                      <p className="text-xs font-semibold">{p}</p>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </motion.div>
-
-      <AnimatePresence>
-        {phase === 2 && (
-          <motion.div
-            key="order"
-            initial={{ opacity: 0, y: -24, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ type: "spring", stiffness: 320, damping: 24 }}
-            className="absolute -top-6 -left-10 z-30 flex w-64 items-center gap-3 rounded-2xl bg-white/95 p-3 text-ink shadow-2xl ring-1 ring-black/5 backdrop-blur sm:-left-20"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-night text-mist">
-              <BadgeCheck className="size-5" />
-            </span>
-            <div className="text-sm leading-tight">
-              <p className="font-semibold">New order #1043</p>
-              <p className="text-muted">₹1,348 paid by UPI, ships to Pune</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
 /* ─────────────── How it works: a real sequence, filled as you scroll ─────────────── */
 

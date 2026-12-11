@@ -31,7 +31,10 @@ export function enforcePlan(theme: Theme, store: Pick<Store, "plan">): Theme {
   };
 }
 
-export const cardInclude = { images: { take: 2, orderBy: { position: "asc" as const } }, variants: { select: { id: true }, take: 1 } };
+export const cardInclude = {
+  images: { take: 2, orderBy: { position: "asc" as const } },
+  variants: { select: { id: true, name: true, price: true, stock: true }, orderBy: { position: "asc" as const }, take: 24 },
+};
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
 /** A product card, with any live flash sale applied (the original price shows struck through). */
@@ -48,6 +51,11 @@ export function toCard(p: CardRow, sales: SaleLike[] = []): CardProduct {
     image: p.images[0]?.url ?? null,
     hoverImage: p.images[1]?.url ?? null,
     hasVariants: p.variants.length > 0,
+    optionName: p.variants.length > 0 ? p.optionName : null,
+    variants: p.variants.map((v) => {
+      const vs = v.price != null ? bestSale(v.price, p, sales) : null;
+      return { id: v.id, name: v.name, price: vs?.price ?? v.price, stock: v.stock };
+    }),
     rating: p.ratingCount > 0 ? { avg: p.ratingAvg, count: p.ratingCount } : null,
   };
 }

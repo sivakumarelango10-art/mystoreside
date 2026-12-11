@@ -12,6 +12,10 @@ export type CardProduct = {
   image: string | null;
   hoverImage?: string | null;
   hasVariants?: boolean;
+  /** e.g. "Size"; set when the product has variants. */
+  optionName?: string | null;
+  /** Variants for the card's quick size picker; price is null when it matches the product price. Sale prices applied. */
+  variants?: { id: string; name: string; price: number | null; stock: number }[];
   /** Approved-review average, when there is at least one review. */
   rating?: { avg: number; count: number } | null;
 };

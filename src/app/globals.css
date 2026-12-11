@@ -45,8 +45,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  /* Solid highlight with its own text colour, so selected text stays readable on
+     light and dark backgrounds alike (white on SINC blue: 5.7:1). */
   ::selection {
-    background: var(--color-brand-soft);
+    background: var(--color-brand);
+    color: #fff;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);
@@ -379,6 +382,12 @@ html {
 .sf[data-hover="none"] .sf-card img,
 .sf[data-hover="glow"] .sf-card img {
   transform: none !important;
+}
+
+/* Storefronts highlight selected text in the store's own primary colour. */
+.sf ::selection {
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
 }
 
 .sf [data-anim] {

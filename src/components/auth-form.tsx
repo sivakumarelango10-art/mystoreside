@@ -10,6 +10,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const params = useSearchParams();
   const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [confirm, setConfirm] = useState("");
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -17,6 +18,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (mode === "signup" && f.password !== confirm) {
+      setError("The two passwords don't match.");
+      return;
+    }
     setBusy(true);
     try {
       const res = await api<{ next: string }>(`/api/auth/${mode}`, { body: mode === "login" ? { email: f.email, password: f.password } : { ...f, acceptTerms: agree } });
@@ -39,11 +44,16 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         )}
         <Field label="Email"><Input type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></Field>
         <Field
-          label="Password"
-          hint={mode === "signup" ? "At least 8 characters with a number" : <Link href="/forgot-password" className="font-semibold text-brand">Forgot password?</Link>}
+          label={mode === "signup" ? "Create password" : "Password"}
+          hint={mode === "signup" ? "At least 8 characters, with letters and a number" : <Link href="/forgot-password" className="font-semibold text-brand">Forgot password?</Link>}
         >
           <Input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={mode === "signup" ? 8 : 1} />
         </Field>
+        {mode === "signup" && (
+          <Field label="Confirm password" error={confirm && confirm !== f.password ? "Passwords don't match yet" : null}>
+            <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required aria-invalid={Boolean(confirm) && confirm !== f.password} />
+          </Field>
+        )}
         {mode === "signup" && (
           <label className="flex items-start gap-2.5 text-sm text-ink-2">
             <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--color-brand)]" />
