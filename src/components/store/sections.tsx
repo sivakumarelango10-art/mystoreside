@@ -10,6 +10,7 @@ import { shelf, type CardProduct, type PoolProduct } from "@/lib/theme/shelf";
 import { ProductCard } from "./product-card";
 import { useStoreTheme } from "./theme-context";
 import { cn, whatsappLink } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 export type SectionData = {
   categories: { id: string; name: string; slug: string; image: string | null }[];
@@ -203,28 +204,27 @@ function HeroCopy({ s, light }: { s: Of<"hero">; light: boolean }) {
       <h1 className="sf-h text-[2.6rem] sm:text-6xl lg:text-7xl" aria-label={s.heading}>
         {words.map((w, i) => (
           <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden>
-            <motion.span className="inline-block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.08 + i * 0.06 }}>
+            {/* CSS entrance (globals.css), so the headline paints before hydration */}
+            <span className="word-in inline-block" style={{ animationDelay: `${0.08 + i * 0.06}s` }}>
               {w}&nbsp;
-            </motion.span>
+            </span>
           </span>
         ))}
       </h1>
       {s.subheading && (
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35 }}
-          className={cn("mt-4 max-w-lg text-base sm:text-lg", s.align === "center" && "mx-auto", light ? "text-white/85" : "sf-muted")}
+        <p
+          style={{ animationDelay: "0.35s", "--rise-y": "12px" } as React.CSSProperties}
+          className={cn("rise mt-4 max-w-lg text-base sm:text-lg", s.align === "center" && "mx-auto", light ? "text-white/85" : "sf-muted")}
         >
           {s.subheading}
-        </motion.p>
+        </p>
       )}
       {s.ctaLabel && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.48 }} className="mt-8">
+        <div style={{ animationDelay: "0.48s", "--rise-y": "12px" } as React.CSSProperties} className="rise mt-8">
           <a href={s.ctaLink || "#products"} className="sf-btn h-12 px-7 text-[15px]">
             {s.ctaLabel}
           </a>
-        </motion.div>
+        </div>
       )}
     </div>
   );
@@ -354,7 +354,7 @@ function Slideshow({ s, data }: { s: Of<"slideshow">; data: SectionData }) {
               else if (info.offset.x > 60) go(-1);
             }}
           >
-            {b.imageUrl ? <img src={b.imageUrl} alt="" className="absolute inset-0 size-full object-cover" draggable={false} /> : <Aurora />}
+            {b.imageUrl ? <Img src={b.imageUrl} alt="" priority className="absolute inset-0 size-full object-cover" draggable={false} /> : <Aurora />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent sm:bg-gradient-to-r" />
             <div className="relative flex h-full max-w-xl flex-col justify-end p-6 text-white sm:justify-center sm:p-12">
               <motion.h2 initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2, duration: 0.7, ease: EASE }} className="sf-h text-4xl sm:text-6xl">
@@ -391,9 +391,12 @@ function Slideshow({ s, data }: { s: Of<"slideshow">; data: SectionData }) {
                   }}
                   aria-label={`Show slide ${j + 1}`}
                   aria-current={j === i}
-                  className="relative h-1.5 w-7 overflow-hidden rounded-full bg-white/35"
+                  className="grid h-8 w-9 place-items-center"
                 >
-                  {j === i && <motion.span layoutId={`dot-${s.id}`} className="absolute inset-0 rounded-full bg-white" />}
+                  {/* thin bar, but a thumb-sized button around it */}
+                  <span className="relative h-1.5 w-7 overflow-hidden rounded-full bg-white/35">
+                    {j === i && <motion.span layoutId={`dot-${s.id}`} className="absolute inset-0 rounded-full bg-white" />}
+                  </span>
                 </button>
               ))}
             </div>
@@ -509,7 +512,7 @@ function Categories({ s, data }: { s: Of<"categories">; data: SectionData }) {
             <motion.div key={c.id} initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 20, delay: i * 0.05 }}>
               <Link href={href(c.slug)} className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center sm:w-28">
                 <span className="sf-surface relative block size-24 overflow-hidden rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-[var(--sf-bg)] transition group-hover:ring-[var(--sf-primary)] sm:size-28">
-                  {c.image && <img src={c.image} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-110" />}
+                  {c.image && <Img src={c.image} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-110" />}
                 </span>
                 <span className="text-sm font-medium">{c.name}</span>
               </Link>
@@ -533,7 +536,7 @@ function Categories({ s, data }: { s: Of<"categories">; data: SectionData }) {
             className={cn(i === 0 && data.categories.length >= 3 && "lg:col-span-2 lg:row-span-2")}
           >
             <Link href={href(c.slug)} className="sf-r sf-surface group relative block aspect-square overflow-hidden">
-              {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.07]" />}
+              {c.image && <Img src={c.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.07]" />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent" />
               <span className="sf-h absolute bottom-3 left-4 text-xl text-white sm:text-2xl">{c.name}</span>
             </Link>
@@ -955,7 +958,7 @@ function Video({ s }: { s: Of<"video"> }) {
       ) : (
         // Click-to-load keeps third-party players off the page until someone wants them.
         <button type="button" onClick={(e) => { if (preview) return; e.stopPropagation(); setPlaying(true); }} className="group absolute inset-0 grid place-items-center" aria-label={`Play ${s.title || "video"}`}>
-          {poster && <img src={poster} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" />}
+          {poster && <Img src={poster} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy" />}
           <span className="absolute inset-0 bg-black/25 transition group-hover:bg-black/15" />
           <span className="sf-primary relative grid size-16 place-items-center rounded-full shadow-xl transition group-hover:scale-110 sm:size-20">
             <Play className="ml-1 size-7 fill-current sm:size-8" />
@@ -1011,7 +1014,7 @@ function Newsletter({ s }: { s: Of<"newsletter"> }) {
         <motion.form key="form" exit={{ opacity: 0, y: -8 }} onSubmit={submit} className="flex w-full max-w-md flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor={`nl-${s.id}`}>Email address</label>
           <input id={`nl-${s.id}`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"
-            className={cn("h-12 min-w-0 flex-1 rounded-[var(--sf-btn-radius)] border px-4 text-[var(--sf-text)] outline-none focus:ring-2 focus:ring-[var(--sf-primary)]", band ? "border-transparent bg-white" : "sf-line bg-[var(--sf-bg)]")} />
+            className={cn("h-12 w-full min-w-0 rounded-[var(--sf-btn-radius)] sm:flex-1 border px-4 text-[var(--sf-text)] outline-none focus:ring-2 focus:ring-[var(--sf-primary)]", band ? "border-transparent bg-white" : "sf-line bg-[var(--sf-bg)]")} />
           <button disabled={state === "busy"} className="sf-btn h-12 shrink-0 px-6 disabled:opacity-60">
             {state === "busy" ? <Loader2 className="size-4 animate-spin" /> : s.ctaLabel}
           </button>

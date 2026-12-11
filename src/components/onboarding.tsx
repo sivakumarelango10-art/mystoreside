@@ -7,6 +7,8 @@ import { api, rupeesToPaise, uploadImage } from "@/lib/client";
 import { Button, Field, Input, Logo } from "@/components/ui";
 import { CopyButton } from "@/components/copy-button";
 import { cn, slugify, whatsappLink } from "@/lib/utils";
+import { SincCredit } from "@/components/brand";
+import { Img } from "@/components/img";
 
 const NICHES = ["Fashion", "Jewellery", "Sarees", "Beauty", "Home decor", "Candles", "Food & bakes", "Handmade", "Kids", "Other"];
 
@@ -73,7 +75,10 @@ export function Onboarding({ firstName, appUrl }: { firstName: string; appUrl: s
   return (
     <div className="min-h-dvh bg-paper">
       <header className="flex items-center justify-between px-6 py-5">
-        <Logo />
+        <div className="flex flex-col gap-1">
+          <Logo />
+          <SincCredit className="pl-10" />
+        </div>
         <div className="flex items-center gap-2 text-sm text-muted">
           {[1, 2, 3].map((n) => <span key={n} className={cn("h-1.5 w-8 rounded-full", n <= step ? "bg-brand" : "bg-line")} />)}
         </div>
@@ -127,7 +132,7 @@ export function Onboarding({ firstName, appUrl }: { firstName: string; appUrl: s
               <p className="mt-2 text-muted">Just the basics. You can add sizes, more photos and a description later.</p>
             </div>
             <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-white text-muted hover:border-ink/30">
-              {uploading ? <Loader2 className="size-6 animate-spin" /> : product.image ? <img src={product.image} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-2 text-sm"><ImagePlus className="size-7" /> Add a photo</span>}
+              {uploading ? <Loader2 className="size-6 animate-spin" /> : product.image ? <Img src={product.image} alt="" className="size-full object-cover" /> : <span className="flex flex-col items-center gap-2 text-sm"><ImagePlus className="size-7" /> Add a photo</span>}
             </button>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => {
               const f = e.target.files?.[0];

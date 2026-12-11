@@ -54,10 +54,6 @@ export function formatDate(date: Date | string, withTime = false) {
   });
 }
 
-export function orderLabel(n: number) {
-  return `#${n}`;
-}
-
 export const ORDER_STATUS_LABEL: Record<string, string> = {
   PENDING: "New",
   CONFIRMED: "Confirmed",

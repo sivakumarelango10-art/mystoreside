@@ -17,5 +17,12 @@ export default async function StoreHome({ params, searchParams }: { params: Prom
     ? theme.sections
     : [...theme.sections, newSection("catalog", "catalog-fallback")];
   const data = await loadHomeData(store, { ...theme, sections }, sp);
-  return <StoreSections sections={sections} data={data} />;
+  // Only a "hero" section renders an <h1>; otherwise give the page a heading for screen readers and search.
+  const hasH1 = sections.some((s) => s.type === "hero" && !s.hidden);
+  return (
+    <>
+      {!hasH1 && <h1 className="sr-only">{store.name}</h1>}
+      <StoreSections sections={sections} data={data} />
+    </>
+  );
 }

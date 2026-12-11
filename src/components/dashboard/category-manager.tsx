@@ -73,10 +73,10 @@ export function CategoryManager({ initial, limit }: { initial: Cat[]; limit: num
       ) : (
         <ul className="divide-y divide-line">
           {cats.map((c, i) => (
-            <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={c.id} className="flex items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
               <div className="flex flex-col">
-                <button onClick={() => move(i, -1)} className="text-muted hover:text-ink disabled:opacity-30" disabled={i === 0} aria-label="Move up"><ArrowUp className="size-3.5" /></button>
-                <button onClick={() => move(i, 1)} className="text-muted hover:text-ink disabled:opacity-30" disabled={i === cats.length - 1} aria-label="Move down"><ArrowDown className="size-3.5" /></button>
+                <button onClick={() => move(i, -1)} className="rounded-md p-1.5 text-muted hover:bg-sand hover:text-ink disabled:opacity-30" disabled={i === 0} aria-label="Move up"><ArrowUp className="size-3.5" /></button>
+                <button onClick={() => move(i, 1)} className="rounded-md p-1.5 text-muted hover:bg-sand hover:text-ink disabled:opacity-30" disabled={i === cats.length - 1} aria-label="Move down"><ArrowDown className="size-3.5" /></button>
               </div>
               {editing === c.id ? (
                 <>

@@ -17,11 +17,6 @@ export function toPaise(rupees: string | number) {
   return Math.round(n * 100);
 }
 
-export function toRupees(paise: number | null | undefined) {
-  if (paise == null) return "";
-  return (paise / 100).toString();
-}
-
 export function compactINR(paise: number) {
   const r = paise / 100;
   if (r >= 1e7) return `₹${(r / 1e7).toFixed(1)}Cr`;

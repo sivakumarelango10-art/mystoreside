@@ -7,6 +7,7 @@ import { formatINR } from "@/lib/money";
 import { allocateDiscount, formatRate } from "@/lib/pricing";
 import { formatDate } from "@/lib/utils";
 import { PrintButton } from "@/components/print-button";
+import { Img } from "@/components/img";
 
 export const metadata = { title: "Invoice" };
 
@@ -40,7 +41,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       <article className="rounded-3xl border border-line bg-white p-8 print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap justify-between gap-6 border-b border-line pb-6">
           <div>
-            {store.logoUrl && <img src={store.logoUrl} alt="" className="mb-3 h-10 w-auto" />}
+            {store.logoUrl && <Img src={store.logoUrl} alt="" className="mb-3 h-10 w-auto" />}
             <div className="text-lg font-semibold">{store.name}</div>
             <div className="mt-1 text-sm leading-relaxed text-muted">{seller.map((l, i) => <div key={i}>{l}</div>)}</div>
             {store.gstin && <div className="mt-1 text-sm">GSTIN <span className="font-mono">{store.gstin}</span></div>}
@@ -67,7 +68,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </div>
           {showTax && <div className="sm:text-right"><div className="font-semibold">Place of supply</div><div className="mt-1 text-muted">{order.state}</div></div>}
         </section>
-        <table className="mt-6 w-full text-sm">
+        {/* scrolls sideways on a phone screen; prints at full width */}
+        <div className="mt-6 overflow-x-auto print:overflow-visible">
+        <table className="w-full min-w-[30rem] text-sm print:min-w-0">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
               <th className="pb-2 font-medium">Item</th>
@@ -84,15 +87,16 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <tr key={r.id}>
                 <td className="py-2.5 pr-3">{r.name}{r.variantName ? <span className="text-muted"> ({r.variantName})</span> : null}{r.listPrice ? <div className="text-xs text-muted">Sale price, was {formatINR(r.listPrice)}</div> : null}</td>
                 {showTax && <td className="py-2.5 font-mono text-xs">{r.hsnCode ?? ""}</td>}
-                <td className="py-2.5 text-right tabular-nums">{r.quantity}</td>
-                <td className="py-2.5 text-right tabular-nums">{formatINR(r.price, { decimals: true })}</td>
-                {showTax && <td className="py-2.5 text-right tabular-nums">{formatINR(r.taxable, { decimals: true })}</td>}
-                {showTax && <td className="py-2.5 text-right tabular-nums">{formatINR(r.taxAmount, { decimals: true })}<div className="text-xs text-muted">{formatRate(r.taxRate)}</div></td>}
-                <td className="py-2.5 text-right tabular-nums">{formatINR(r.lineTotal, { decimals: true })}</td>
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right tabular-nums">{r.quantity}</td>
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right tabular-nums">{formatINR(r.price, { decimals: true })}</td>
+                {showTax && <td className="whitespace-nowrap py-2.5 pl-3 text-right tabular-nums">{formatINR(r.taxable, { decimals: true })}</td>}
+                {showTax && <td className="whitespace-nowrap py-2.5 pl-3 text-right tabular-nums">{formatINR(r.taxAmount, { decimals: true })}<div className="text-xs text-muted">{formatRate(r.taxRate)}</div></td>}
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right tabular-nums">{formatINR(r.lineTotal, { decimals: true })}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         <dl className="ml-auto mt-6 max-w-xs space-y-1.5 text-sm">
           <div className="flex justify-between"><dt className="text-muted">Items</dt><dd className="tabular-nums">{formatINR(order.subtotal, { decimals: true })}</dd></div>
           {order.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Discount{order.couponCode ? ` (${order.couponCode})` : ""}</dt><dd className="tabular-nums">−{formatINR(order.discount, { decimals: true })}</dd></div>}

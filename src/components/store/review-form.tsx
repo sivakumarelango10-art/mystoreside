@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Loader2, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 type Item = { productId: string; name: string; imageUrl: string | null; reviewed: boolean };
 
@@ -40,7 +41,7 @@ export function ReviewForm({ token, items, defaultName }: { token: string; items
 }
 
 function Thumb({ src }: { src: string | null }) {
-  return <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-white">{src && <img src={src} alt="" className="size-full object-cover" />}</span>;
+  return <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-white">{src && <Img src={src} alt="" className="size-full object-cover" />}</span>;
 }
 
 function OneReview({ token, item, defaultName, onDone }: { token: string; item: Item; defaultName: string; onDone: () => void }) {

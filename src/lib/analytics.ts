@@ -2,16 +2,6 @@ import "server-only";
 import type { EventType } from "@prisma/client";
 import { db } from "./db";
 
-export function channelFromReferrer(ref: string | null | undefined, utm?: string | null) {
-  const s = `${utm ?? ""} ${ref ?? ""}`.toLowerCase();
-  if (s.includes("instagram") || /\big\b/.test(s)) return "instagram";
-  if (s.includes("whatsapp") || s.includes("wa.me") || /\bwa\b/.test(s)) return "whatsapp";
-  if (s.includes("facebook") || /\bfb\b/.test(s)) return "facebook";
-  if (s.includes("google")) return "google";
-  if (!s.trim()) return "direct";
-  return "other";
-}
-
 export async function recordEvent(storeId: string, type: EventType, visitorId: string, extra: { productId?: string; source?: string } = {}) {
   await db.storeEvent.create({
     data: { storeId, type, visitorId: visitorId.slice(0, 64), productId: extra.productId, source: extra.source ?? "direct" },

@@ -28,7 +28,7 @@ export function NavBar({ dashboardHref }: { dashboardHref: string | null }) {
 
   return (
     <header className={cn("sticky top-0 z-40 transition-colors duration-300", dark ? "bg-transparent" : "border-b border-line/70 bg-paper/85 backdrop-blur-xl")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-8 sm:px-5">
         <Link href="/" aria-label="Storehub home"><Logo light={dark} /></Link>
         <nav className={cn("hidden items-center gap-1 text-sm font-medium md:flex", dark ? "text-mist/80" : "text-ink-2")}>
           {LINKS.map(([href, label]) => {

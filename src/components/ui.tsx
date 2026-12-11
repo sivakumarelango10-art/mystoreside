@@ -179,9 +179,9 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
 
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="card p-5">
+    <div className="card min-w-0 p-4 sm:p-5">
       <div className="text-sm font-medium text-muted">{label}</div>
-      <div className="h-display mt-2 text-3xl tabular-nums">{value}</div>
+      <div className="h-display mt-2 text-xl tabular-nums [overflow-wrap:anywhere] min-[380px]:text-2xl sm:text-3xl">{value}</div>
       {sub && <div className="mt-1 text-xs text-muted">{sub}</div>}
     </div>
   );

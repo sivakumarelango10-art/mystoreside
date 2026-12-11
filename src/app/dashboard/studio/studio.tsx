@@ -11,6 +11,7 @@ import { Segmented } from "@/components/builder/fields";
 import { MediaPickerModal } from "@/components/builder/media-library";
 import { cn, timeAgo } from "@/lib/utils";
 import { formatUsd } from "@/lib/studio";
+import { Img } from "@/components/img";
 
 type Settings = { configured: boolean; source: "store" | "platform" | null; keyIdHint: string | null; platformCapUsd: number | null };
 type Job = { id: string; kind: "IMAGE" | "VIDEO"; model: string; prompt: string; status: string; costMicros: number | null; resultUrl: string | null; outputs: string[]; error: string | null; createdAt: string };
@@ -238,7 +239,7 @@ function Generator({ onCreated }: { onCreated: (j: Job) => void }) {
           <div>
             <span className="label">Photo to animate</span>
             <button type="button" onClick={() => setPicking(true)} className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-line p-3 text-left text-sm hover:border-ink/30">
-              {imageUrl ? <img src={imageUrl} alt="" className="size-14 rounded-xl object-cover" /> : <span className="grid size-14 place-items-center rounded-xl bg-sand"><ImagePlus className="size-5 text-muted" /></span>}
+              {imageUrl ? <Img src={imageUrl} alt="" className="size-14 rounded-xl object-cover" /> : <span className="grid size-14 place-items-center rounded-xl bg-sand"><ImagePlus className="size-5 text-muted" /></span>}
               <span className="font-semibold">{imageUrl ? "Change photo" : "Pick from your media library"}</span>
             </button>
             <MediaPickerModal open={picking} onClose={() => setPicking(false)} onPick={setImageUrl} selected={imageUrl} />
@@ -291,9 +292,9 @@ function JobCard({ job: j, onChange }: { job: Job; onChange: () => void }) {
           j.kind === "VIDEO" ? (
             <video src={url} controls playsInline preload="metadata" className="size-full bg-black object-contain" />
           ) : j.outputs.length > 1 ? (
-            <div className="grid size-full grid-cols-2 gap-0.5">{j.outputs.map((u) => <img key={u} src={u} alt="" className="size-full object-cover" />)}</div>
+            <div className="grid size-full grid-cols-2 gap-0.5">{j.outputs.map((u) => <Img key={u} src={u} alt="" className="size-full object-cover" />)}</div>
           ) : (
-            <img src={url} alt={j.prompt} className="size-full object-cover" />
+            <Img src={url} alt={j.prompt} className="size-full object-cover" />
           )
         ) : (
           <div className="grid size-full place-items-center p-6 text-center">

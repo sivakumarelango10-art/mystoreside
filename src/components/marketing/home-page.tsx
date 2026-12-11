@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { SincCredit } from "@/components/brand";
 import { Check, IndianRupee, Minus, MessageCircle, Printer, ShoppingCart, Sparkles, X } from "lucide-react";
 import { LinkButton } from "@/components/ui";
-import { Magnetic, Reveal, Stagger, StaggerItem, Tilt, WordsIn } from "@/components/motion";
+import { Magnetic, Reveal, Stagger, StaggerItem, Tilt } from "@/components/motion";
+import { Rise, WordsIn } from "@/components/rise";
 import { Faq, HeroPhone, ReorderDemo, Steps, TemplateSwitcher, TypingDemo } from "@/components/marketing/home";
 import { PLANS, planOrder } from "@/lib/plans";
 import { formatINR } from "@/lib/money";
@@ -34,24 +36,24 @@ export function MarketingHome() {
     <>
       {/* hero */}
       <section className="relative -mt-16 overflow-hidden bg-night pt-16 text-mist">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#EEF0FF 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#EEF3FF 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
         <div className="pointer-events-none absolute -top-40 -right-40 size-[38rem] rounded-full bg-brand/25 blur-[120px]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pt-14 pb-24 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-28">
           <div>
-            <Reveal y={16}>
+            <Rise y={16}>
               <p className="inline-flex items-center gap-2 rounded-full bg-mist/10 px-3.5 py-1.5 text-sm text-mist/85">
                 <span className="size-2 rounded-full bg-haldi" /> Zero commission, UPI and COD ready
               </p>
-            </Reveal>
-            <h1 className="h-display mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]" style={{ fontVariationSettings: '"wdth" 90', letterSpacing: "-0.028em" }}>
+            </Rise>
+            <h1 className="h-display mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]" style={{ letterSpacing: "-0.04em" }}>
               <WordsIn text="Stop taking orders in DMs." delay={0.1} />
             </h1>
-            <Reveal delay={0.45} y={18}>
+            <Rise delay={0.45} y={18}>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-mist/75">
                 Storehub turns your Instagram and WhatsApp business into a real store. Buyers browse, pick a size and pay by UPI or COD. You get the order with the address already filled in.
               </p>
-            </Reveal>
-            <Reveal delay={0.55} y={18}>
+            </Rise>
+            <Rise delay={0.55} y={18}>
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Magnetic>
                   <LinkButton href="/signup" variant="haldi" size="lg" className="h-14 px-8 text-base shadow-[0_14px_30px_-10px_rgb(246_180_14/0.55)]">
@@ -63,7 +65,8 @@ export function MarketingHome() {
                 </LinkButton>
               </div>
               <p className="mt-5 text-sm text-mist/55">Free plan, no card needed. Set it up from your phone.</p>
-            </Reveal>
+              <SincCredit tone="dark" className="mt-4" />
+            </Rise>
           </div>
           <HeroPhone />
         </div>

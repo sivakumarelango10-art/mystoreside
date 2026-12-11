@@ -8,6 +8,7 @@ import { Badge, Card, EmptyState, LinkButton, PageHeader } from "@/components/ui
 import { PLANS, limitLabel } from "@/lib/plans";
 import { ProductRowActions } from "@/components/dashboard/product-row-actions";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 export const metadata = { title: "Products" };
 
@@ -42,7 +43,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         description={`${total} of ${limitLabel(plan.products)} products on the ${plan.name} plan`}
         actions={
           <>
-            {total > 0 && <a href="/api/products/export" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink/40"><Download className="size-4" /> Export CSV</a>}
+            {total > 0 && <a download href="/api/products/export" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink/40"><Download className="size-4" /> Export CSV</a>}
             <LinkButton href="/dashboard/products/import" variant="secondary"><Upload className="size-4" /> Import CSV</LinkButton>
             <LinkButton href="/dashboard/products/new" variant="brand"><Plus className="size-4" /> Add product</LinkButton>
           </>
@@ -74,7 +75,31 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             action={!q && !filter ? <LinkButton href="/dashboard/products/new" variant="brand">Add product</LinkButton> : undefined}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-line md:hidden">
+            {products.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 py-3 pr-2 pl-4">
+                <Link href={`/dashboard/products/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-sand">
+                    {p.images[0] && <Img src={p.images[0].url} alt="" className="size-full object-cover" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{p.name}</div>
+                    <div className="text-sm tabular-nums">
+                      {formatINR(p.price)}
+                      {p.compareAtPrice && <span className="ml-1.5 text-xs text-muted line-through">{formatINR(p.compareAtPrice)}</span>}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      <Badge tone={p.status === "ACTIVE" ? "ok" : "neutral"}>{p.status === "ACTIVE" ? "Live" : "Hidden"}</Badge>
+                      {p.trackStock && <Badge tone={p.stock === 0 ? "bad" : p.stock <= p.lowStockThreshold ? "warn" : "neutral"}>{p.stock === 0 ? "Sold out" : `${p.stock} in stock`}</Badge>}
+                    </div>
+                  </div>
+                </Link>
+                <ProductRowActions id={p.id} status={p.status} slug={p.slug} storeSlug={store.slug} />
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
                 <tr>
@@ -92,7 +117,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     <td className="px-5 py-3">
                       <Link href={`/dashboard/products/${p.id}`} className="flex items-center gap-3">
                         <div className="size-11 shrink-0 overflow-hidden rounded-lg bg-sand">
-                          {p.images[0] && <img src={p.images[0].url} alt="" className="size-full object-cover" />}
+                          {p.images[0] && <Img src={p.images[0].url} alt="" className="size-full object-cover" />}
                         </div>
                         <div className="min-w-0">
                           <div className="truncate font-medium">{p.name}</div>
@@ -127,6 +152,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

@@ -6,6 +6,7 @@ import { ChevronDown, ImageIcon, Plus, Trash2, X } from "lucide-react";
 import type { Field } from "./meta";
 import { MediaPickerModal } from "./media-library";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 type Obj = Record<string, unknown>;
 export type Ctx = { categories: { id: string; name: string }[] };
@@ -92,7 +93,7 @@ export function ImageField({ label, value, onChange, hint }: { label: string; va
       <Label hint={hint}>{label}</Label>
       <div className="flex items-center gap-3">
         <button type="button" onClick={() => setOpen(true)} className="group relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-sand transition hover:border-ink/40">
-          {value ? <img src={value} alt="" className="size-full object-cover" /> : <ImageIcon className="size-5 text-muted" />}
+          {value ? <Img src={value} alt="" className="size-full object-cover" /> : <ImageIcon className="size-5 text-muted" />}
         </button>
         <div className="flex flex-col items-start gap-1">
           <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-brand-dark hover:underline">
@@ -243,7 +244,7 @@ function ListField({ field: f, value, onChange, ctx }: { field: Extract<Field, {
             <div key={i} className="overflow-hidden rounded-xl border border-line bg-white">
               <div className="flex items-center">
                 <button type="button" onClick={() => setOpen(on ? null : i)} className="flex flex-1 items-center gap-2 px-3 py-2.5 text-left text-sm" aria-expanded={on}>
-                  {typeof item.url === "string" && item.url && <img src={item.url} alt="" className="size-7 rounded-md object-cover" />}
+                  {typeof item.url === "string" && item.url && <Img src={item.url} alt="" className="size-7 rounded-md object-cover" />}
                   <span className="line-clamp-1 flex-1 font-medium">{title || `${f.itemLabel[0].toUpperCase()}${f.itemLabel.slice(1)} ${i + 1}`}</span>
                   <motion.span animate={{ rotate: on ? 180 : 0 }}>
                     <ChevronDown className="size-4 text-muted" />

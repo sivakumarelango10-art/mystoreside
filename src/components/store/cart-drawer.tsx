@@ -7,6 +7,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "./cart";
 import { useStoreTheme } from "./theme-context";
 import { formatINR } from "@/lib/money";
+import { Img } from "@/components/img";
 
 export function CartDrawer() {
   const cart = useCart();
@@ -69,7 +70,7 @@ export function CartDrawer() {
                         className="flex gap-3"
                       >
                         <Link href={`${base}/p/${i.slug}`} onClick={close} className="sf-surface size-20 shrink-0 overflow-hidden sf-r-sm">
-                          {i.imageUrl && <img src={i.imageUrl} alt="" className="size-full object-cover" />}
+                          {i.imageUrl && <Img src={i.imageUrl} alt="" className="size-full object-cover" />}
                         </Link>
                         <div className="min-w-0 flex-1">
                           <div className="flex justify-between gap-2">

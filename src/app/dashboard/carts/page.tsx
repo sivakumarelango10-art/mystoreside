@@ -27,7 +27,7 @@ export default async function CartsPage() {
   return (
     <div>
       <PageHeader title="Abandoned carts" description="Shoppers who added items but didn't order in the last 30 days." />
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Stat label="Carts left" value={carts.length} />
         <Stat label="Value left" value={formatINR(atRisk)} />
         <Stat label="Won back after nudge" value={formatINR(recovered.reduce((s, c) => s + c.subtotal, 0))} sub={`${recovered.length} carts`} />

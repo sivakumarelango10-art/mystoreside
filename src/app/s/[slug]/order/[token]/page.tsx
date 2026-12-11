@@ -10,6 +10,7 @@ import { ReviewForm } from "@/components/store/review-form";
 import { RewardsCard } from "@/components/store/rewards-card";
 import { pointsFor } from "@/lib/loyalty-rules";
 import { storeUrl } from "@/lib/storefront";
+import { Img } from "@/components/img";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -99,7 +100,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
         <ul className="space-y-3">
           {order.items.map((it) => (
             <li key={it.id} className="flex gap-3 text-sm">
-              <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-white">{it.imageUrl ? <img src={it.imageUrl} alt="" className="size-full object-cover" /> : <Package className="m-4 size-6 text-black/20" />}</div>
+              <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-white">{it.imageUrl ? <Img src={it.imageUrl} alt="" className="size-full object-cover" /> : <Package className="m-4 size-6 text-black/20" />}</div>
               <div className="flex-1">
                 <div>{it.name}</div>
                 <div className="text-xs text-muted">{it.variantName && `${it.variantName} · `}Qty {it.quantity}</div>
@@ -143,11 +144,11 @@ export default async function OrderStatusPage({ params, searchParams }: { params
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         {store.whatsapp && (
-          <a href={whatsappLink(store.whatsapp, `Hi ${store.name}! About my order #${order.number}.`)} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] font-semibold text-white">
+          <a href={whatsappLink(store.whatsapp, `Hi ${store.name}! About my order #${order.number}.`)} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] sm:flex-1 font-semibold text-white">
             <MessageCircle className="size-4" /> Message the seller
           </a>
         )}
-        <Link href={base} className="flex h-12 flex-1 items-center justify-center rounded-full border border-black/15 font-semibold">Continue shopping</Link>
+        <Link href={base} className="flex h-12 items-center sm:flex-1 justify-center rounded-full border border-black/15 font-semibold">Continue shopping</Link>
       </div>
       <p className="mt-4 text-center text-xs text-muted"><Circle className="mr-1 inline size-2 fill-current" />Bookmark this page to check your order status any time.</p>
     </div>

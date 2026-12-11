@@ -9,6 +9,7 @@ import { WishlistLink } from "./wishlist";
 import { useCart } from "./cart";
 import { useStoreTheme } from "./theme-context";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 export function AnnouncementBar() {
   const { theme } = useStoreTheme();
@@ -55,7 +56,7 @@ export function StoreHeader() {
   const brand = (
     <Link href={base} className="flex min-w-0 items-center gap-2.5">
       {store.logoUrl ? (
-        <img src={store.logoUrl} alt="" className="size-9 sf-r-sm object-cover" />
+        <Img src={store.logoUrl} alt="" loading="eager" className="size-9 sf-r-sm object-cover" />
       ) : (
         <span className="sf-primary sf-h grid size-9 place-items-center sf-r-sm text-lg">{store.name.slice(0, 1)}</span>
       )}

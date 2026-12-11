@@ -1,10 +1,17 @@
 /** Storehub "Shopfront" mark: a striped, scalloped awning over a shop door. */
 
+/** Storehub is a product of SINC (Society for Innovation, Network & Collaboration). */
+export const SINC = {
+  name: "SINC",
+  fullName: "Society for Innovation, Network & Collaboration",
+  url: "https://www.sincommunity.in",
+} as const;
+
 export const BRAND = {
   haldi: "#F6B40E",
-  indigo: "#4338CA",
-  night: "#14163F",
-  mist: "#EEF0FF",
+  blue: "#1C59EE",
+  night: "#081C44",
+  mist: "#EEF3FF",
 } as const;
 
 type Tone = "light" | "dark";
@@ -18,8 +25,8 @@ const STRIPES = [
 ];
 
 /**
- * `light` is for pale backgrounds (indigo shop, pale door);
- * `dark` is for indigo/ink backgrounds (pale shop, indigo door).
+ * `light` is for pale backgrounds (navy shop, pale door);
+ * `dark` is for navy/ink backgrounds (pale shop, navy door).
  */
 export function ShopfrontMark({ tone = "light", className, title }: { tone?: Tone; className?: string; title?: string }) {
   const shop = tone === "dark" ? BRAND.mist : BRAND.night;
@@ -30,7 +37,7 @@ export function ShopfrontMark({ tone = "light", className, title }: { tone?: Ton
       <rect x="15" y="30" width="34" height="24" rx="2" fill={shop} />
       <rect x="28" y="40" width="8" height="14" rx="4" fill={door} />
       {STRIPES.map((s, i) => {
-        const fill = i % 2 === 0 ? BRAND.haldi : BRAND.indigo;
+        const fill = i % 2 === 0 ? BRAND.haldi : BRAND.blue;
         return (
           <g key={i} fill={fill}>
             <path d={s.d} />
@@ -39,5 +46,27 @@ export function ShopfrontMark({ tone = "light", className, title }: { tone?: Ton
         );
       })}
     </svg>
+  );
+}
+
+/**
+ * "A product of SINC" credit, linking to sincommunity.in.
+ * `tone` follows the background: `light` on pale surfaces, `dark` on navy.
+ */
+export function SincCredit({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
+  const ink = tone === "dark" ? "text-mist/60 hover:text-mist" : "text-muted hover:text-ink";
+  const word = tone === "dark" ? "text-mist" : "text-night";
+  return (
+    <a
+      href={SINC.url}
+      target="_blank"
+      rel="noopener"
+      title={`${SINC.name}: ${SINC.fullName}`}
+      className={`inline-flex min-h-8 items-center gap-1.5 text-xs transition-colors ${ink} ${className}`}
+    >
+      <span>A product of</span>
+      <span className={`font-display text-[0.8rem] font-bold tracking-[0.04em] ${word}`}>SINC</span>
+      <span className="sr-only">(opens sincommunity.in in a new tab)</span>
+    </a>
   );
 }

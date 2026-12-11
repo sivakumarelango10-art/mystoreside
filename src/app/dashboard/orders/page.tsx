@@ -88,7 +88,33 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         {orders.length === 0 ? (
           <EmptyState icon={<ShoppingBag className="size-6" />} title="No orders here" description="New orders show up instantly, and you'll get a notification too." />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* phones: one tappable card per order */}
+          <ul className="divide-y divide-line md:hidden">
+            {orders.map((o) => (
+              <li key={o.id}>
+                <Link href={`/dashboard/orders/${o.id}`} className="flex gap-3 px-4 py-3.5 active:bg-paper">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-mono text-sm font-semibold">#{o.number}</span>
+                      <span className="truncate text-sm font-medium">{o.customerName}</span>
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-ink-2">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge tone={statusTone(o.status)}>{ORDER_STATUS_LABEL[o.status]}</Badge>
+                      <Badge tone={statusTone(o.paymentStatus)}>{PAYMENT_METHOD_LABEL[o.paymentMethod]}: {PAYMENT_STATUS_LABEL[o.paymentStatus]}</Badge>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-sm font-semibold tabular-nums">{formatINR(o.total)}</div>
+                    <div className="mt-0.5 text-xs text-muted">{formatDate(o.createdAt)}</div>
+                    {o.city && <div className="text-xs text-muted">{o.city}</div>}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
                 <tr>
@@ -105,7 +131,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <tr key={o.id} className="relative hover:bg-paper">
                     <td className="px-5 py-3">
                       <Link href={`/dashboard/orders/${o.id}`} className="font-mono font-semibold after:absolute after:inset-0">#{o.number}</Link>
-                      <div className="text-xs text-muted">{formatDate(o.createdAt, true)}</div>
+                      <div className="whitespace-nowrap text-xs text-muted">{formatDate(o.createdAt, true)}</div>
                     </td>
                     <td className="px-3 py-3">
                       <div className="font-medium">{o.customerName}</div>
@@ -125,6 +151,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
       {total > PER && (

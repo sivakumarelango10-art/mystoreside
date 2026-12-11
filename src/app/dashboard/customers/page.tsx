@@ -44,7 +44,24 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         {customers.length === 0 ? (
           <EmptyState icon={<Users className="size-6" />} title="No customers yet" description="Everyone who orders is saved here automatically, with their order history." />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-line md:hidden">
+            {customers.map((c) => (
+              <li key={c.id}>
+                <Link href={`/dashboard/customers/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-paper">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{c.name}</div>
+                    <div className="truncate text-xs text-muted">+91 {c.phone}{c.city ? `, ${c.city}` : ""}</div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-sm font-semibold tabular-nums">{formatINR(c.totalSpent)}</div>
+                    <div className="text-xs text-muted">{c.orderCount} {c.orderCount === 1 ? "order" : "orders"}{c.lastOrderAt ? `, ${timeAgo(c.lastOrderAt)}` : ""}</div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
                 <tr>
@@ -70,6 +87,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

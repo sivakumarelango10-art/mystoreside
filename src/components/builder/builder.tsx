@@ -82,7 +82,6 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
     const coalesce = key !== "" && key === last.current.key && now - last.current.at < 900;
     last.current = { key, at: now };
     dispatch({ type: coalesce ? "replace" : "push", theme: fn(structuredClone(hist.present)) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hist.present]);
 
   // live preview
@@ -238,7 +237,8 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
   ];
 
   return (
-    <div className="flex h-dvh flex-col bg-[#EEE9E1] text-ink">
+    <div className="flex h-dvh flex-col bg-sand text-ink">
+      <h1 className="sr-only">Store builder</h1>
       <link rel="stylesheet" href={headingFontsHref} precedence="default" />
 
       {/* top bar */}
@@ -292,7 +292,7 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
 
       <div className="flex min-h-0 flex-1">
         {/* editor panel */}
-        <aside className={cn("flex w-full shrink-0 flex-col border-r border-line bg-[#FBF9F5] lg:w-[380px]", mobilePane === "preview" && "max-lg:hidden")}>
+        <aside className={cn("flex w-full shrink-0 flex-col border-r border-line bg-paper lg:w-[380px]", mobilePane === "preview" && "max-lg:hidden")}>
           <nav className="grid shrink-0 grid-cols-5 border-b border-line px-1 pt-1.5" aria-label="Builder panels">
             {TABS.map((t) => (
               <button
@@ -344,12 +344,12 @@ export function Builder({ initialTheme, publishedAt: initialPublishedAt, hasUnpu
         </aside>
 
         {/* live preview */}
-        <main className={cn("relative min-w-0 flex-1 overflow-hidden", mobilePane === "edit" && "max-lg:hidden")} style={{ backgroundImage: "radial-gradient(rgb(23 20 15 / 0.09) 1px, transparent 1px)", backgroundSize: "16px 16px" }}>
+        <main className={cn("relative min-w-0 flex-1 overflow-hidden", mobilePane === "edit" && "max-lg:hidden")} style={{ backgroundImage: "radial-gradient(rgb(8 28 68 / 0.09) 1px, transparent 1px)", backgroundSize: "16px 16px" }}>
           <div className="flex h-full items-stretch justify-center p-0 lg:p-5">
             <motion.div
               animate={{ width: widths[device] }}
               transition={{ type: "spring", stiffness: 260, damping: 32 }}
-              className={cn("relative h-full max-w-full overflow-hidden bg-white shadow-[0_30px_80px_-30px_rgb(23_20_15/0.45)] lg:rounded-2xl", device !== "desktop" && "lg:rounded-[28px] lg:ring-8 lg:ring-ink")}
+              className={cn("relative h-full max-w-full overflow-hidden bg-white shadow-[0_30px_80px_-30px_rgb(8_28_68/0.45)] lg:rounded-2xl", device !== "desktop" && "lg:rounded-[28px] lg:ring-8 lg:ring-ink")}
             >
               <iframe ref={frame} src="/builder/preview" title="Store preview" className="size-full border-0" />
             </motion.div>
@@ -414,7 +414,7 @@ function MoreMenu({ onDiscard, canDiscard, url, onHistory }: { onDiscard: () => 
 
 /** A small celebratory burst when the store is published. */
 function Burst({ k }: { k: number }) {
-  const colors = ["#E8590C", "#F5B400", "#1F3B2D", "#2F9E44", "#FF4F79"];
+  const colors = ["#1C59EE", "#F6B40E", "#081C44", "#2F9E44", "#FF4F79"];
   return (
     <AnimatePresence>
       {k > 0 && (

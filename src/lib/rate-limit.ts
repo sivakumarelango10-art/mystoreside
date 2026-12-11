@@ -19,9 +19,3 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
   if (!r.ok) throw new RateLimitError(limit, r.retryAfter);
   return r;
 }
-
-/** Paid plans get proportionally more headroom on per-store limits. */
-const PLAN_SCALE = { FREE: 1, GROWTH: 3, PRO: 10 } as const;
-export function planLimit(plan: keyof typeof PLAN_SCALE, base: number) {
-  return base * PLAN_SCALE[plan];
-}

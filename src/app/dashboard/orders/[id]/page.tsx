@@ -8,6 +8,7 @@ import { Badge, Card, CardHeader, LinkButton, statusTone } from "@/components/ui
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, formatDate, whatsappLink } from "@/lib/utils";
 import { OrderActions } from "@/components/dashboard/order-actions";
 import { env } from "@/lib/env";
+import { Img } from "@/components/img";
 
 export const metadata = { title: "Order" };
 
@@ -47,7 +48,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <ul className="divide-y divide-line">
               {order.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-4 px-5 py-3">
-                  <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-sand">{it.imageUrl && <img src={it.imageUrl} alt="" className="size-full object-cover" />}</div>
+                  <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-sand">{it.imageUrl && <Img src={it.imageUrl} alt="" className="size-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{it.name}</div>
                     {it.variantName && <div className="text-xs text-muted">{it.variantName}</div>}

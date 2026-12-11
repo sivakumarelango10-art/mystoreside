@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { SincCredit } from "@/components/brand";
 import { AuthShowcase } from "@/components/auth-showcase";
-import { Reveal } from "@/components/motion";
+import { Rise } from "@/components/rise";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,8 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <Link href="/" aria-label="Storehub home"><Logo /></Link>
         <div className="flex flex-1 items-center">
-          <Reveal y={18} className="mx-auto w-full max-w-sm py-10">{children}</Reveal>
+          <Rise y={18} className="mx-auto w-full max-w-sm py-10">{children}</Rise>
         </div>
+        <SincCredit className="self-center lg:self-start" />
       </div>
       <div className="hidden lg:block">
         <AuthShowcase />

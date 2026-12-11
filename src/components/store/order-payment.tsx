@@ -7,6 +7,7 @@ import { formatINR } from "@/lib/money";
 import { payWithRazorpay, type RazorpayStart } from "./razorpay";
 import { CopyButton } from "@/components/copy-button";
 import { storePrimaryColor } from "@/lib/client";
+import { Img } from "@/components/img";
 
 export function OrderPayment(props: {
   token: string;
@@ -42,7 +43,7 @@ export function OrderPayment(props: {
     return (
       <div className="mt-8 rounded-3xl border border-black/10 p-6">
         <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-          <img src={props.upi.qr} alt="UPI QR code" className="mx-auto size-48 rounded-2xl border border-black/10" />
+          <Img src={props.upi.qr} alt="UPI QR code" className="mx-auto size-48 rounded-2xl border border-black/10" />
           <div>
             <div className="text-sm text-muted">Pay with any UPI app</div>
             <div className="text-3xl font-bold">{formatINR(props.total)}</div>

@@ -10,6 +10,7 @@ import { payWithRazorpay, type RazorpayStart } from "./razorpay";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { storePrimaryColor } from "@/lib/client";
+import { Img } from "@/components/img";
 
 const STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
 
@@ -185,12 +186,12 @@ export function CheckoutForm({ base, payments, storeName, prefill, signedInAs }:
           </section>
         </div>
 
-        <aside className="h-fit space-y-4 rounded-3xl bg-[#f7f5f1] p-6 md:sticky md:top-24">
+        <aside className="h-fit space-y-4 sf-surface rounded-3xl p-6 md:sticky md:top-24">
           <ul className="space-y-3">
             {(quote?.lines ?? cart.items.map((i) => ({ ...i, lineTotal: i.price * i.quantity }))).map((l) => (
               <li key={`${l.productId}:${l.variantId}`} className="flex gap-3 text-sm">
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-white">
-                  {l.imageUrl && <img src={l.imageUrl} alt="" className="size-full object-cover" />}
+                  {l.imageUrl && <Img src={l.imageUrl} alt="" className="size-full object-cover" />}
                   <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-black text-[10px] font-bold text-white">{l.quantity}</span>
                 </div>
                 <div className="min-w-0 flex-1">

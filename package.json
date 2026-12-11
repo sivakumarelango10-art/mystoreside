@@ -9,6 +9,7 @@
     "vercel-build": "prisma generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma migrate deploy && next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "db:up": "docker compose up -d db",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
@@ -22,7 +23,6 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
-    "@dnd-kit/helpers": "^0.5.3",
     "@dnd-kit/react": "^0.5.3",
     "@prisma/client": "^6.0.0",
     "@vercel/blob": "^2.9.0",
@@ -39,6 +39,7 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.10.0",
     "@types/nodemailer": "^6.4.17",
@@ -46,6 +47,8 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "prisma": "^6.0.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.0",

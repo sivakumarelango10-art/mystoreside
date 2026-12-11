@@ -8,6 +8,7 @@ import { useCart, track } from "./cart";
 import { formatINR } from "@/lib/money";
 import { cn, whatsappLink } from "@/lib/utils";
 import { useOptionalStoreTheme } from "./theme-context";
+import { Img } from "@/components/img";
 
 type P = {
   id: string; slug: string; name: string; price: number; compareAtPrice: number | null; stock: number; trackStock: boolean; image: string | null;
@@ -37,6 +38,14 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
   const price = variant?.price ?? p.price;
   const available = p.trackStock ? (p.variants.length ? variant?.stock ?? 0 : p.stock) : 99;
   const soldOut = p.trackStock && (p.variants.length ? p.variants.every((v) => v.stock <= 0) : p.stock <= 0);
+  // Tell the floating WhatsApp button to move up while the sticky bar is on screen.
+  const stickyOn = showSticky && !soldOut;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (stickyOn) root.dataset.stickyBar = "";
+    else delete root.dataset.stickyBar;
+    return () => { delete root.dataset.stickyBar; };
+  }, [stickyOn]);
   const off = p.compareAtPrice && p.compareAtPrice > price ? Math.round(((p.compareAtPrice - price) / p.compareAtPrice) * 100) : 0;
 
   function add(go: boolean) {
@@ -116,16 +125,16 @@ export function ProductBuyBox({ product: p, base, whatsapp, storeName }: { produ
         </a>
       )}
       <AnimatePresence>
-        {showSticky && !soldOut && (
+        {stickyOn && (
           <motion.div
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className="sf-line fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t px-4 py-3 shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur-xl"
+            className="sf-line fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur-xl"
             style={{ backgroundColor: "color-mix(in srgb, var(--sf-bg) 92%, transparent)" }}
           >
-            {p.image && <img src={p.image} alt="" className="sf-r-sm size-11 object-cover max-sm:hidden" />}
+            {p.image && <Img src={p.image} alt="" className="sf-r-sm size-11 object-cover max-sm:hidden" />}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{p.name}{variant ? `, ${variant.name}` : ""}</p>
               <p className="text-sm font-semibold tabular-nums">{formatINR(price)}</p>

@@ -83,7 +83,7 @@ function WhatsAppFloat() {
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.92 }}
       transition={{ type: "spring", stiffness: 300, damping: 16, delay: 0.8 }}
-      className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-6px_rgb(37_211_102/0.6)]"
+      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid size-14 transition-[bottom] duration-300 [html[data-sticky-bar]_&]:bottom-24 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-6px_rgb(37_211_102/0.6)]"
       aria-label="Chat on WhatsApp"
     >
       <MessageCircle className="size-6" />
@@ -126,7 +126,7 @@ function StoreFooter() {
       <div className="border-t border-current/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs opacity-70 sm:px-6">
           <span>© {new Date().getFullYear()} {store.name}{f.note ? `. ${f.note}` : ""}</span>
-          <a href={store.poweredByUrl} className="sf-link">Powered by Storehub</a>
+          <a href={store.poweredByUrl} className="sf-link">Powered by Storehub, a product of SINC</a>
         </div>
       </div>
     </footer>

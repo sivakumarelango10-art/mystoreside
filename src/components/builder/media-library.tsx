@@ -6,6 +6,7 @@ import { Check, ImagePlus, Loader2, Trash2, UploadCloud, X } from "lucide-react"
 import { api, ClientApiError } from "@/lib/client";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 export type MediaItem = { id: string; url: string; name: string; size: number; type: string; createdAt: string };
 const isVideo = (m: Pick<MediaItem, "type" | "url">) => m.type.startsWith("video") || /\.(mp4|webm)(\?|$)/i.test(m.url);
@@ -139,7 +140,7 @@ export function MediaLibrary({ onPick, selected, compact, only }: { onPick?: (ur
                   {isVideo(it) ? (
                     <video src={it.url} muted playsInline preload="metadata" className="size-full object-cover" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />
                   ) : (
-                    <img src={it.url} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+                    <Img src={it.url} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
                   )}
                   {isVideo(it) && <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">Video</span>}
                 </button>
@@ -151,7 +152,7 @@ export function MediaLibrary({ onPick, selected, compact, only }: { onPick?: (ur
                 <button
                   type="button"
                   onClick={() => remove(it)}
-                  className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                   aria-label={`Delete ${it.name}`}
                 >
                   <Trash2 className="size-3.5" />

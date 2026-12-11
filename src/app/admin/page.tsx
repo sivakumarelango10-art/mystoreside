@@ -2,10 +2,11 @@ import { formatUsd } from "@/lib/ai/pricing";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatINR } from "@/lib/money";
 import { PLANS } from "@/lib/plans";
 import { Badge, Card, CardHeader, Logo, Stat } from "@/components/ui";
-import { CountUp, Reveal } from "@/components/motion";
+import { SincCredit } from "@/components/brand";
+import { CountUp } from "@/components/motion";
+import { Rise } from "@/components/rise";
 import { AdminStoreControls } from "@/components/admin-store-controls";
 import { SupportCenter } from "@/components/support-center";
 import { formatDate, cn } from "@/lib/utils";
@@ -37,15 +38,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <div className="min-h-dvh bg-paper">
       <header className="relative overflow-hidden bg-night text-mist">
         <div className="pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-brand/25 blur-3xl" />
-        <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-4 px-6">
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Logo light />
-          <span className="rounded-full bg-haldi px-2.5 py-0.5 text-xs font-semibold text-ink">Platform admin</span>
-          <Link href="/dashboard" className="ml-auto text-sm font-semibold text-mist/80 hover:text-mist">Back to my store</Link>
+          <span className="whitespace-nowrap rounded-full bg-haldi px-2.5 py-0.5 text-xs font-semibold text-ink"><span className="max-sm:hidden">Platform </span>admin</span>
+          <Link href="/dashboard" className="ml-auto whitespace-nowrap text-sm font-semibold text-mist/80 hover:text-mist"><span className="max-sm:hidden">Back to </span>my store</Link>
         </div>
-        <Reveal className="relative mx-auto max-w-6xl px-6 pt-6 pb-10">
+        <Rise className="relative mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
           <h1 className="h-display text-4xl">Platform overview</h1>
           <p className="mt-2 text-mist/65">Every store, plan and order on Storehub.</p>
-        </Reveal>
+          <SincCredit tone="dark" className="mt-3" />
+        </Rise>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -55,9 +57,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Stat label="Sales, last 30 days" value={<CountUp value={gmv._sum.total ?? 0} kind="inr" />} sub={`${gmv._count} orders`} />
           <Stat label="Open tickets" value={<CountUp value={openTickets} />} />
         </div>
-        <div className="flex gap-1 rounded-full bg-sand p-1 text-sm w-fit">
+        <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-sand p-1 text-sm [scrollbar-width:none]">
           {[["stores", "Stores"], ["tickets", "Support tickets"], ["legal", "Legal"], ["system", "System"]].map(([k, l]) => (
-            <Link key={k} href={`/admin?tab=${k}`} className={cn("rounded-full px-4 py-1.5 font-medium", tab === k ? "bg-white shadow-sm" : "text-ink-2")}>{l}</Link>
+            <Link key={k} href={`/admin?tab=${k}`} className={cn("shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 font-medium", tab === k ? "bg-white shadow-sm" : "text-ink-2")}>{l}</Link>
           ))}
         </div>
         {tab === "tickets" ? <Tickets /> : tab === "legal" ? <Legal /> : tab === "system" ? <System /> : <Stores q={q} />}
@@ -75,9 +77,10 @@ async function Stores({ q }: { q?: string }) {
   });
   return (
     <Card className="overflow-hidden">
-      <CardHeader title="Stores" action={<form><input name="q" defaultValue={q} placeholder="Search" className="input h-9 w-56" /><input type="hidden" name="tab" value="stores" /></form>} />
+      <CardHeader title="Stores" action={<form><input name="q" defaultValue={q} placeholder="Search" className="input h-9 w-40 sm:w-56" /><input type="hidden" name="tab" value="stores" /></form>} />
+      {/* internal tool: on phones the table scrolls sideways rather than squeezing every column */}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[44rem] text-sm">
           <thead className="border-b border-line bg-paper/70 text-left text-[13px] font-medium text-muted">
             <tr><th className="px-5 py-3">Store</th><th className="px-3 py-3">Owner</th><th className="px-3 py-3">Products</th><th className="px-3 py-3">Orders</th><th className="px-3 py-3">Created</th><th className="px-5 py-3">Plan & status</th></tr>
           </thead>

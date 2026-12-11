@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, ImagePlus, Lock, Trash2 } from "lucide-react";
+import { ExternalLink, ImagePlus, Trash2, Wand2 } from "lucide-react";
 import { api, uploadImage } from "@/lib/client";
-import { Wand2 } from "lucide-react";
-import { Button, Card, CardHeader, Field, Input, Select, Textarea } from "@/components/ui";
+import { Button, Card, CardHeader, Field, Input, Textarea } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 type S = {
   name: string; tagline: string; about: string; logoUrl: string; themeColor: string; accentColor: string; fontStyle: string; layout: string;
@@ -17,7 +17,6 @@ type S = {
 };
 type BannerT = { id: string; title: string; subtitle: string | null; imageUrl: string | null; ctaLabel: string | null; ctaUrl: string | null; active: boolean };
 
-const SWATCHES = ["#E8590C", "#D6336C", "#7048E8", "#1C7ED6", "#0C8599", "#2B8A3E", "#5C940D", "#E67700", "#212529", "#A61E4D"];
 const TABS = [
   { key: "brand", label: "Brand & theme" },
   { key: "banners", label: "Banners" },
@@ -25,7 +24,7 @@ const TABS = [
   { key: "contact", label: "Contact & SEO" },
 ] as const;
 
-export function StorefrontSettings({ store, banners, canTheme, url, ai }: { store: S; banners: BannerT[]; canTheme: boolean; url: string; ai?: { credits: number; categories: string[] } | null }) {
+export function StorefrontSettings({ store, banners, url, ai }: { store: S; banners: BannerT[]; url: string; ai?: { credits: number; categories: string[] } | null }) {
   const [credits, setCredits] = useState(ai?.credits ?? 0);
   const [seoWriting, setSeoWriting] = useState(false);
   async function writeSeo() {
@@ -86,7 +85,7 @@ export function StorefrontSettings({ store, banners, canTheme, url, ai }: { stor
             <div className="space-y-4 p-5">
               <div className="flex items-center gap-4">
                 <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-sand">
-                  {s.logoUrl ? <img src={s.logoUrl} alt="Logo" className="size-full object-cover" /> : <span className="font-display text-2xl font-bold text-muted">{s.name.slice(0, 1)}</span>}
+                  {s.logoUrl ? <Img src={s.logoUrl} alt="Logo" className="size-full object-cover" /> : <span className="font-display text-2xl font-bold text-muted">{s.name.slice(0, 1)}</span>}
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" variant="secondary" size="sm" onClick={() => logoRef.current?.click()}><ImagePlus className="size-4" /> Upload logo</Button>
@@ -194,7 +193,7 @@ function BannerManager({ initial }: { initial: BannerT[] }) {
         <CardHeader title="Add a banner" description="Big slides at the top of your store. Wide images (1600×700) look best." />
         <form onSubmit={add} className="space-y-4 p-5">
           <button type="button" onClick={() => ref.current?.click()} className="flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-line text-sm text-muted hover:border-ink/30">
-            {f.imageUrl ? <img src={f.imageUrl} alt="" className="size-full object-cover" /> : <span className="flex items-center gap-2"><ImagePlus className="size-5" /> Upload image (optional)</span>}
+            {f.imageUrl ? <Img src={f.imageUrl} alt="" className="size-full object-cover" /> : <span className="flex items-center gap-2"><ImagePlus className="size-5" /> Upload image (optional)</span>}
           </button>
           <input ref={ref} type="file" accept="image/*" hidden onChange={async (e) => {
             const file = e.target.files?.[0];
@@ -218,7 +217,7 @@ function BannerManager({ initial }: { initial: BannerT[] }) {
           <ul className="divide-y divide-line">
             {initial.map((b) => (
               <li key={b.id} className="flex items-center gap-3 p-4">
-                <div className="aspect-[16/7] w-28 shrink-0 overflow-hidden rounded-lg bg-sand">{b.imageUrl && <img src={b.imageUrl} alt="" className="size-full object-cover" />}</div>
+                <div className="aspect-[16/7] w-28 shrink-0 overflow-hidden rounded-lg bg-sand">{b.imageUrl && <Img src={b.imageUrl} alt="" className="size-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{b.title}</div>
                   <div className="truncate text-xs text-muted">{b.subtitle}</div>

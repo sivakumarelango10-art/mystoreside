@@ -24,7 +24,7 @@ export function AuthShowcase() {
   const visible = [n - 2, n - 1, n].map((k) => ({ k, ...EVENTS[k % EVENTS.length] }));
   return (
     <div className="relative flex h-full flex-col justify-end overflow-hidden bg-night p-14 text-mist">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#EEF0FF 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#EEF3FF 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
       <div className="pointer-events-none absolute -top-32 -right-32 size-[30rem] rounded-full bg-brand/30 blur-[110px]" />
       <ul className="relative mb-14 flex max-w-sm flex-col gap-3">
         <AnimatePresence initial={false} mode="popLayout">

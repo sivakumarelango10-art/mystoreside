@@ -175,7 +175,7 @@ export function Steps() {
           return (
             <li key={s.title} className="relative flex gap-5 md:flex-col md:items-center md:text-center">
               <motion.span
-                animate={{ backgroundColor: on ? "#4338CA" : "rgba(255,255,255,0.08)", scale: on ? 1 : 0.92 }}
+                animate={{ backgroundColor: on ? "#1C59EE" : "rgba(255,255,255,0.08)", scale: on ? 1 : 0.92 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
                 className="relative z-10 grid size-12 shrink-0 place-items-center rounded-2xl text-mist ring-4 ring-night"
               >
@@ -235,7 +235,7 @@ export function TemplateSwitcher() {
         </AnimatePresence>
       </div>
 
-      <motion.div animate={{ backgroundColor: t.colors.background }} transition={ease} className="relative overflow-hidden rounded-[28px] p-4 shadow-[0_40px_80px_-40px_rgb(23_20_15/0.5)] ring-1 ring-black/5 sm:p-5" style={{ color: t.colors.text }}>
+      <motion.div animate={{ backgroundColor: t.colors.background }} transition={ease} className="relative overflow-hidden rounded-[28px] p-4 shadow-[0_40px_80px_-40px_rgb(8_28_68/0.5)] ring-1 ring-black/5 sm:p-5" style={{ color: t.colors.text }}>
         <div className="flex items-center gap-2.5 pb-4">
           <motion.span animate={{ backgroundColor: t.colors.primary, borderRadius: r / 2 }} transition={ease} className="grid size-8 place-items-center text-sm font-bold text-white">T</motion.span>
           <span className="text-lg" style={{ fontFamily: `"${hf.family}", ${hf.fallback}` }}>Threads & Co.</span>

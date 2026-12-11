@@ -11,6 +11,7 @@ import { api, rupeesToPaise, uploadImage } from "@/lib/client";
 import { Button, Card, CardHeader, Field, Input, Select, Textarea } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 type VariantRow = { id?: string; name: string; price: string; stock: string; sku: string };
 type ProductData = {
@@ -291,13 +292,13 @@ export function ProductForm({
             <div className="grid grid-cols-3 gap-3 p-5 sm:grid-cols-4">
               {images.map((src, i) => (
                 <div key={src + i} className={cn("group relative aspect-square overflow-hidden rounded-xl bg-sand", i === 0 && "ring-2 ring-brand")}>
-                  <img src={src} alt="" className="size-full object-cover" />
-                  <div className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 transition group-hover:opacity-100">
-                    <button type="button" onClick={() => move(i, -1)} className="rounded-full bg-white/90 p-1" aria-label="Move left"><ChevronLeft className="size-3.5" /></button>
-                    <button type="button" onClick={() => move(i, 1)} className="rounded-full bg-white/90 p-1" aria-label="Move right"><ChevronRight className="size-3.5" /></button>
+                  <Img src={src} alt="" className="size-full object-cover" />
+                  <div className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                    <button type="button" onClick={() => move(i, -1)} className="rounded-full bg-white/90 p-1.5 shadow-sm" aria-label="Move left"><ChevronLeft className="size-4" /></button>
+                    <button type="button" onClick={() => move(i, 1)} className="rounded-full bg-white/90 p-1.5 shadow-sm" aria-label="Move right"><ChevronRight className="size-4" /></button>
                   </div>
-                  <button type="button" onClick={() => setImages((imgs) => imgs.filter((_, j) => j !== i))} className="absolute top-1 right-1 rounded-full bg-white/90 p-1" aria-label="Remove photo">
-                    <X className="size-3.5" />
+                  <button type="button" onClick={() => setImages((imgs) => imgs.filter((_, j) => j !== i))} className="absolute top-1 right-1 rounded-full bg-white/90 p-1.5 shadow-sm" aria-label="Remove photo">
+                    <X className="size-4" />
                   </button>
                   {i === 0 && <span className="absolute top-1 left-1 rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">Cover</span>}
                 </div>

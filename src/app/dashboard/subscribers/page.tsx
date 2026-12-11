@@ -21,7 +21,7 @@ export default async function SubscribersPage() {
       <PageHeader
         title="Subscribers"
         description={`${total} on your list, ${recent} joined in the last 30 days`}
-        actions={total > 0 ? <a href="/api/subscribers/export" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold"><Download className="size-4" /> Export CSV</a> : undefined}
+        actions={total > 0 ? <a download href="/api/subscribers/export" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold"><Download className="size-4" /> Export CSV</a> : undefined}
       />
       <Card className="overflow-hidden">
         {subs.length === 0 ? (

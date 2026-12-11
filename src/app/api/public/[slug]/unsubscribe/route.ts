@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { ApiError, ok, route } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { checkUnsubToken } from "@/lib/campaigns";
 
 type Ctx = { params: Promise<{ slug: string }> };

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, X } from "lucide-react";
 import { useStoreTheme } from "./theme-context";
+import { Img } from "@/components/img";
 
 /** Merchant's promotional pop-up. Frequency is remembered per store in the browser. */
 export function PromoPopup({ forceOpen }: { forceOpen?: boolean }) {
@@ -49,7 +50,7 @@ export function PromoPopup({ forceOpen }: { forceOpen?: boolean }) {
             style={{ backgroundColor: "var(--sf-bg)", color: "var(--sf-text)" }}
           >
             {p.image ? (
-              <img src={p.image} alt="" className="h-44 w-full object-cover sm:h-full" />
+              <Img src={p.image} alt="" className="h-44 w-full object-cover sm:h-full" />
             ) : (
               <div className="sf-primary hidden place-items-center sm:grid">
                 <span className="sf-h text-7xl opacity-90">%</span>

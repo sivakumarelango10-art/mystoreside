@@ -9,10 +9,12 @@ import {
   Settings, ShoppingBag, ShoppingCart, Tag, Truck, Users, X, Shield, FolderTree, Wand2, Images, Star, MailPlus, Sparkles, UserCog, Zap, Receipt, Mail, Gift,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
+import { SincCredit } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/copy-button";
 import { NotificationBell } from "./notification-bell";
 import { allowed, type Access } from "@/lib/permissions";
+import { Img } from "@/components/img";
 
 type Props = {
   store: { name: string; slug: string; url: string; plan: string; logoUrl: string | null };
@@ -77,7 +79,7 @@ export function DashboardShell({ store, user, pendingOrders, access, stores, cur
       <div className="mx-3 mb-4 rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">
         <div className="flex items-center gap-2.5">
           <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand font-display text-sm font-bold text-white">
-            {store.logoUrl ? <img src={store.logoUrl} alt="" className="size-full object-cover" /> : store.name.slice(0, 1).toUpperCase()}
+            {store.logoUrl ? <Img src={store.logoUrl} alt="" loading="eager" className="size-full object-cover" /> : store.name.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold text-white">{store.name}</div>
@@ -105,7 +107,7 @@ export function DashboardShell({ store, user, pendingOrders, access, stores, cur
           <ExternalLink className="size-3.5 shrink-0" />
         </a>
       </div>
-      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-color:rgb(246_239_230/0.2)_transparent] [scrollbar-width:thin]">
+      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-color:rgb(238_243_255/0.2)_transparent] [scrollbar-width:thin]">
         {NAV.map((g) => ({ ...g, items: g.items.filter((it) => allowed(access, it.href)) })).filter((g) => g.items.length > 0).map((g) => (
           <div key={g.group}>
             <div className="px-3 pb-1.5 text-xs font-medium text-mist/40">{g.group}</div>
@@ -149,6 +151,7 @@ export function DashboardShell({ store, user, pendingOrders, access, stores, cur
             <LogOut className="size-4" />
           </button>
         </div>
+        <SincCredit tone="dark" className="mt-2 px-2" />
       </div>
     </nav>
   );

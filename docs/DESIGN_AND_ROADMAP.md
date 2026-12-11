@@ -9,28 +9,29 @@
 | Surfaces | Paper/cream/sand are three near-identical warm whites. | Porcelain background, white surfaces, one cool tint. |
 | Builder | Missing version history, rollback, video, newsletter, trust badges. | Added (phase 1). |
 
-## 2. Visual identity: "Indigo & Haldi"
+## 2. Visual identity: SINC blue, with Storehub's haldi
 
-Rooted in the subject: most Storehub sellers sell textiles, jewellery, food and crafts from India. Indigo dye and haldi yellow are the two colours every one of those markets shares, and together they are not the purple-gradient SaaS look or the cream/clay look.
+Storehub is a product of SINC (Society for Innovation, Network & Collaboration, sincommunity.in). The platform UI (marketing site, auth, onboarding, dashboard, builder, admin) takes its palette and type pairing from SINC. Storehub keeps three things of its own: the awning mark, the Fraunces wordmark and haldi yellow as the attention colour. Storefronts are not affected; each store's colours come from its own theme.
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `night` | `#14163F` | Dominant dark: marketing hero, dashboard sidebar, footers |
-| `brand` | `#4338CA` | Interactive: primary buttons, links, focus, active states (white text 7.6:1) |
-| `brand-dark` | `#3730A3` | Hover/pressed |
-| `brand-soft` | `#ECEBFD` | Selected rows, soft badges |
-| `haldi` | `#F6B40E` | Attention: the one hero CTA, "most picked", highlights (ink text 10:1) |
-| `tint` | `#E8F1FF` | Alternate soft surface for feature tiles |
-| `mist` | `#EEF0FF` | Light text on `night` |
-| `paper` | `#F8F8FB` | App background (porcelain) |
-| `sand` | `#EFF0F6` | Inputs, code chips, skeletons |
-| `line` | `#E2E4EE` | Borders |
-| `ink` / `ink-2` / `muted` | `#12142B` / `#2C2F4A` / `#636781` | Text |
-| `good` / `warn` / `bad` | `#0F8A5F` / `#B7791F` / `#D93A3A` | Status |
+| `night` | `#081C44` | SINC navy. Dominant dark: marketing hero, dashboard sidebar, auth panel |
+| `night-2` | `#10306E` | Raised surface on navy |
+| `brand` | `#1C59EE` | SINC blue. Interactive: primary buttons, links, focus, active states (white text 5.7:1) |
+| `brand-dark` | `#1034A8` | Hover/pressed (white text 10.1:1) |
+| `brand-soft` / `tint` | `#E6EEFF` | Selected rows, soft badges, feature tiles |
+| `haldi` | `#F6B40E` | Storehub's own accent: the one hero CTA, "most picked", highlights (ink text 9.2:1) |
+| `mist` | `#EEF3FF` | Light text on `night` (15:1) |
+| `paper` | `#FBFCFF` | App background |
+| `sand` | `#F0F5FF` | Inputs, chips, builder canvas |
+| `line` / `line-strong` | `#DCE3EF` / `#C3CFE6` | Borders |
+| `ink` / `ink-2` / `muted` | `#141D32` / `#2B3652` / `#5D6782` | Text (muted on paper 5.5:1) |
+| `ok` / `warn` / `bad` | `#0F8A5F` / `#B7791F` / `#D93A3A` | Status |
 
-Typography stays: Bricolage Grotesque (display, opsz/wdth), Instrument Sans (UI), Fraunces only in the wordmark.
-Shape: 12/16/24px radii by hierarchy (controls / cards / feature panels), soft indigo-tinted shadow.
-Signature: the awning scallop edge, now in indigo with haldi stripes on the logo.
+Typography: Sora (display) and Manrope (UI), SINC's pairing. Fraunces only in the Storehub wordmark.
+Shape: 16/24px radii for cards and panels, as on SINC; soft blue-tinted shadow.
+Signature: the awning scallop edge, and the haldi-and-blue striped awning on the logo.
+Endorsement: "A product of SINC" (`SincCredit` in `src/components/brand.tsx`) on the homepage hero, marketing footer, auth, onboarding, dashboard sidebar, admin and 404; storefront footers read "Powered by Storehub, a product of SINC". Page metadata names SINC as creator and publisher.
 Motion: one orchestrated hero moment per page, response-to-action motion elsewhere, `prefers-reduced-motion` respected.
 
 ## 3. Feature gap analysis

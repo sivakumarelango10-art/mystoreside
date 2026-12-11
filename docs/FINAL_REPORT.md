@@ -8,7 +8,7 @@ The build followed the Craft Anything workflow (plan, review against the brief, 
 
 | Area | Status | Where |
 | --- | --- | --- |
-| Design tokens | Done (existing Indigo & Haldi system, storefront theme tokens as CSS variables) | `src/app/globals.css`, `src/lib/theme/css.ts` |
+| Design tokens | Done (SINC palette and type with Storehub's haldi accent, storefront theme tokens as CSS variables) | `src/app/globals.css`, `src/lib/theme/css.ts` |
 | Higgsfield visuals | Done earlier; optional, with a per-store monthly cap and a price shown before each job | AI Studio, `src/lib/higgsfield.ts` |
 | Colour studio | Done: HEX/RGB/HSL entry, a 171-swatch shade grid plus a free picker, 24 preset palettes (all pass WCAG AA), up to 12 saved palettes, colours pulled from the store logo, gradients, a contrast report with one-click fixes | `src/components/builder/studios.tsx`, `src/lib/theme/color.ts` |
 | Typography | Done: 33 fonts; heading weight, case, tracking and size; body line height; button font and case | `src/lib/theme/fonts.ts` |

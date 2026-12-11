@@ -9,6 +9,7 @@ import { pointsFor } from "@/lib/loyalty-rules";
 import { ORDER_STATUS_LABEL, cn, formatDate } from "@/lib/utils";
 import { RewardsCard } from "@/components/store/rewards-card";
 import { AccountSignIn, SignOutButton } from "./account-forms";
+import { Img } from "@/components/img";
 
 export const metadata = { title: "Your account", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -95,7 +96,7 @@ export default async function AccountPage({ params }: { params: Promise<{ slug: 
                 <div className="flex -space-x-3">
                   {o.items.slice(0, 3).map((it, i) => (
                     <div key={i} className="size-11 overflow-hidden rounded-xl border-2 border-white bg-black/5">
-                      {it.imageUrl ? <img src={it.imageUrl} alt="" className="size-full object-cover" /> : <Package className="m-3 size-5 opacity-30" />}
+                      {it.imageUrl ? <Img src={it.imageUrl} alt="" className="size-full object-cover" /> : <Package className="m-3 size-5 opacity-30" />}
                     </div>
                   ))}
                 </div>

@@ -118,14 +118,15 @@ export function CountUp({ value, kind = "int", className }: { value: number; kin
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
   const mv = useMotionValue(0);
-  const [text, setText] = useState(format(reduce ? value : 0));
+  // Server and first client render both show the real figure (no hydration mismatch, readable without JS);
+  // the count-up from zero only runs once it scrolls into view, and never with reduced motion.
+  const [text, setText] = useState(() => format(value));
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) return setText(format(value));
+    if (!inView || reduce) return setText(format(value));
+    mv.set(0);
     const controls = animate(mv, value, { duration: 1.1, ease: EASE, onUpdate: (v) => setText(format(v)) });
     return () => controls.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView, value, reduce]);
+  }, [inView, value, reduce, mv, format]);
   return (
     <span ref={ref} className={className}>
       {text}
@@ -158,17 +159,3 @@ export function Magnetic({ children, className, strength = 0.25 }: { children: R
   );
 }
 
-/** Headline that rises in word by word on page load (for above-the-fold text). */
-export function WordsIn({ text, delay = 0, stagger = 0.07 }: { text: string; delay?: number; stagger?: number }) {
-  return (
-    <span aria-label={text}>
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.06em] align-bottom" aria-hidden>
-          <motion.span className="inline-block" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: delay + i * stagger }}>
-            {w}&nbsp;
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  );
-}

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useOptionalStoreTheme } from "./theme-context";
 import { cn } from "@/lib/utils";
+import { Img } from "@/components/img";
 
 /** Product photos: thumbnails, grid or stacked layout, hover zoom and a full-screen viewer. */
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
@@ -26,7 +27,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
       >
         {images.map((src, j) => (
           <button key={src} onClick={() => setViewer(j)} className="w-full shrink-0 snap-center" aria-label={`View photo ${j + 1} full screen`}>
-            <img src={src} alt={j === 0 ? name : ""} className="aspect-square w-full object-cover" />
+            <Img src={src} alt={j === 0 ? name : ""} priority={j === 0} className="aspect-square w-full object-cover" />
           </button>
         ))}
       </div>
@@ -72,7 +73,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                 aria-label={`Show photo ${j + 1}`}
                 aria-current={j === i}
               >
-                <img src={src} alt="" className="size-full object-cover" />
+                <Img src={src} alt="" className="size-full object-cover" />
               </button>
             ))}
           </div>
@@ -106,7 +107,7 @@ function ZoomImage({ src, alt, zoom, onOpen }: { src: string; alt: string; zoom:
       onPointerLeave={() => setPos(null)}
       aria-label="Open full-screen photo"
     >
-      <img src={src} alt={alt} className="size-full object-cover" />
+      <Img src={src} alt={alt} priority className="size-full object-cover" />
       {zoom && (
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"

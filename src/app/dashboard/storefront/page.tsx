@@ -2,7 +2,6 @@ import { creditsLeft } from "@/lib/ai/run";
 import { env } from "@/lib/env";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { PLANS } from "@/lib/plans";
 import { storeUrl } from "@/lib/storefront";
 import { PageHeader } from "@/components/ui";
 import { StorefrontSettings } from "@/components/dashboard/storefront-settings";
@@ -18,7 +17,6 @@ export default async function StorefrontPage() {
       <StorefrontSettings
         url={storeUrl(store.slug)}
         ai={env.anthropicKey ? { credits: creditsLeft(store), categories: (await db.category.findMany({ where: { storeId: store.id }, select: { name: true }, take: 20 })).map((c) => c.name) } : null}
-        canTheme={PLANS[store.plan].themeCustomization}
         store={{
           name: store.name,
           tagline: store.tagline ?? "",

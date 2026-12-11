@@ -1,5 +1,7 @@
 "use client";
 
+import { prepImage } from "./image-prep";
+
 export class ClientApiError extends Error {
   constructor(public status: number, message: string, public data?: unknown) {
     super(message);
@@ -21,7 +23,7 @@ export async function api<T = unknown>(url: string, opts: { method?: string; bod
 
 export async function uploadImage(file: File): Promise<string> {
   const fd = new FormData();
-  fd.append("file", file);
+  fd.append("file", await prepImage(file));
   const res = await fetch("/api/uploads", { method: "POST", body: fd, credentials: "same-origin" });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ClientApiError(res.status, data.error ?? "Upload failed");
@@ -36,7 +38,7 @@ export function rupeesToPaise(v: string): number | null {
 }
 
 /** The current storefront's button colour, for third-party widgets such as Razorpay Checkout. */
-export function storePrimaryColor(fallback = "#4338CA") {
+export function storePrimaryColor(fallback = "#1C59EE") {
   const root = document.querySelector(".sf");
   const value = root ? getComputedStyle(root).getPropertyValue("--sf-primary").trim() : "";
   return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;

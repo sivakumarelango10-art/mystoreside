@@ -7,6 +7,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "./cart";
 import { useQuote } from "./use-quote";
 import { formatINR } from "@/lib/money";
+import { Img } from "@/components/img";
 
 export function CartView({ base }: { base: string }) {
   const cart = useCart();
@@ -51,8 +52,8 @@ export function CartView({ base }: { base: string }) {
         <ul className="divide-y divide-black/5">
           {cart.items.map((i) => (
             <li key={`${i.productId}:${i.variantId}`} className="flex gap-4 py-4">
-              <Link href={`${base}/p/${i.slug}`} className="size-24 shrink-0 overflow-hidden rounded-2xl bg-[#f4f1ec]">
-                {i.imageUrl && <img src={i.imageUrl} alt="" className="size-full object-cover" />}
+              <Link href={`${base}/p/${i.slug}`} className="size-24 shrink-0 overflow-hidden sf-surface rounded-2xl">
+                {i.imageUrl && <Img src={i.imageUrl} alt="" className="size-full object-cover" />}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link href={`${base}/p/${i.slug}`} className="line-clamp-2 font-medium">{i.name}</Link>
@@ -71,7 +72,7 @@ export function CartView({ base }: { base: string }) {
             </li>
           ))}
         </ul>
-        <div className="h-fit rounded-3xl bg-[#f7f5f1] p-6">
+        <div className="h-fit sf-surface rounded-3xl p-6">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="tabular-nums">{formatINR(quote?.subtotal ?? cart.subtotal)}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd className="tabular-nums">{loading ? "…" : quote?.shipping ? formatINR(quote.shipping) : "Free"}</dd></div>

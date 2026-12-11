@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { track, useCart } from "./cart";
 import { useOptionalStoreTheme } from "./theme-context";
 import type { CardProduct } from "@/lib/theme/shelf";
+import { Img } from "@/components/img";
 
 export type { CardProduct };
 
@@ -68,7 +69,7 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
         <div className={cn("sf-surface relative overflow-hidden", ratio, style !== "framed" && "sf-r")}>
           {p.image ? (
             <>
-              <img
+              <Img
                 src={p.image}
                 alt=""
                 loading="lazy"
@@ -80,7 +81,7 @@ export function ProductCard({ p, base, large }: { p: CardProduct; base: string; 
                 )}
               />
               {swap && (
-                <img
+                <Img
                   src={p.hoverImage!}
                   alt=""
                   loading="lazy"

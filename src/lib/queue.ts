@@ -96,11 +96,6 @@ async function runOne(job: BackgroundJob) {
   }
 }
 
-export async function cancelJob(id: string, storeId?: string) {
-  const r = await db.backgroundJob.updateMany({ where: { id, status: "queued", ...(storeId ? { storeId } : {}) }, data: { status: "canceled" } });
-  return r.count === 1;
-}
-
 export async function retryDeadJob(id: string) {
   const r = await db.backgroundJob.updateMany({ where: { id, status: "dead" }, data: { status: "queued", attempts: 0, runAt: new Date(), lastError: null } });
   return r.count === 1;

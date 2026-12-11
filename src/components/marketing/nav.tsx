@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { SINC, SincCredit } from "@/components/brand";
 import { getCurrentUser } from "@/lib/auth";
 import { NavBar } from "./nav-bar";
 
@@ -15,6 +16,11 @@ export function MarketingFooter() {
         <div className="sm:col-span-2">
           <Logo light />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist/60">A store for people who sell on Instagram and WhatsApp. Built for India with UPI, COD and pincode-ready checkout, and zero commission.</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist/60">
+            Storehub is built by{" "}
+            <a href={SINC.url} target="_blank" rel="noopener" className="font-semibold text-mist underline decoration-brand decoration-2 underline-offset-4 hover:decoration-haldi">SINC</a>
+            , the {SINC.fullName}.
+          </p>
         </div>
         <div>
           <h2 className="text-sm font-semibold text-mist">Product</h2>
@@ -35,8 +41,11 @@ export function MarketingFooter() {
       </div>
       <div className="border-t border-mist/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-mist/45 sm:flex-row">
-          <span>© {new Date().getFullYear()} Storehub. Made for sellers across India.</span>
-          <nav aria-label="Legal" className="flex gap-5">
+          <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-3">
+            <span>© {new Date().getFullYear()} Storehub. Made for sellers across India.</span>
+            <SincCredit tone="dark" />
+          </span>
+          <nav aria-label="Legal" className="flex gap-5 [&_a]:inline-block [&_a]:py-2">
             <Link href="/privacy" className="hover:text-mist">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-mist">Terms and Conditions</Link>
           </nav>

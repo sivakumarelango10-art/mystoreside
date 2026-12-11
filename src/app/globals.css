@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #12142b;
-  --color-ink-2: #2c2f4a;
-  --color-muted: #636781;
-  --color-paper: #f8f8fb;
-  --color-sand: #eff0f6;
-  --color-line: #e2e4ee;
+  /* Platform palette, from SINC (sincommunity.in): SINC blue and navy on cool
+     off-white. Haldi stays as Storehub's own accent. Storefronts don't use these;
+     each store's colours come from its theme (src/lib/theme). */
+  --color-ink: #141d32;
+  --color-ink-2: #2b3652;
+  --color-muted: #5d6782;
+  --color-paper: #fbfcff;
+  --color-sand: #f0f5ff;
+  --color-line: #dce3ef;
+  --color-line-strong: #c3cfe6;
   --color-haldi: #f6b40e;
   --color-haldi-soft: #fff4d1;
-  --color-tint: #e8f1ff;
-  --color-mist: #eef0ff;
-  --color-brand: #4338ca;
-  --color-brand-dark: #3730a3;
-  --color-brand-soft: #ecebfd;
-  --color-night: #14163f;
-  --color-night-2: #1e2160;
-  --color-night-soft: #e9eaf7;
+  --color-tint: #e6eeff;
+  --color-mist: #eef3ff;
+  --color-brand: #1c59ee;
+  --color-brand-dark: #1034a8;
+  --color-brand-soft: #e6eeff;
+  --color-night: #081c44;
+  --color-night-2: #10306e;
+  --color-night-soft: #e5ecff;
   --color-ok: #0f8a5f;
   --color-warn: #b7791f;
   --color-bad: #d93a3a;
@@ -25,8 +29,10 @@
   --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
   --font-logo: var(--ff-logo), Georgia, serif;
 
-  --radius-xl: 14px;
-  --radius-2xl: 20px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -56,10 +62,11 @@
     font-weight: 700;
   }
   .card {
+    min-width: 0; /* lets cards shrink inside grid/flex tracks on narrow phones */
     background: white;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-2xl);
-    box-shadow: 0 1px 0 rgb(20 22 63 / 0.03), 0 8px 24px -18px rgb(20 22 63 / 0.18);
+    box-shadow: 0 1px 2px rgb(8 28 68 / 0.06), 0 10px 30px -18px rgb(16 52 168 / 0.22);
   }
   /* Awning scallops from the Storehub mark, used as the brand's section edge. */
   .scallop {
@@ -78,8 +85,8 @@
   }
   .input:focus {
     outline: none;
-    border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px rgb(20 22 63 / 0.08);
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgb(28 89 238 / 0.16);
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-bad);
@@ -92,7 +99,7 @@
     margin-bottom: 0.35rem;
   }
   .grain {
-    background-image: radial-gradient(rgb(20 22 63 / 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(8 28 68 / 0.06) 1px, transparent 1px);
     background-size: 14px 14px;
   }
 }
@@ -294,14 +301,43 @@
     background-position: -200% 0;
   }
 }
+/* Follows the text colour, so it shows on light platform pages and on dark store themes alike. */
 .skeleton {
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.05) 25%, rgb(0 0 0 / 0.09) 37%, rgb(0 0 0 / 0.05) 63%);
+  --sk: color-mix(in srgb, currentColor 7%, transparent);
+  --sk-hi: color-mix(in srgb, currentColor 12%, transparent);
+  background: linear-gradient(90deg, var(--sk) 25%, var(--sk-hi) 37%, var(--sk) 63%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease infinite;
   border-radius: 10px;
 }
 
+/* Above-the-fold entrances (src/components/rise.tsx): pure CSS, so they run before hydration. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--rise-y, 18px), 0);
+  }
+}
+@keyframes word-in {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+}
+.rise {
+  animation: rise 0.7s var(--ease-out-soft) both;
+}
+.word-in {
+  animation: word-in 0.9s var(--ease-out-soft) both;
+}
+
+.sf[data-motion="none"] .rise,
+.sf[data-motion="none"] .word-in {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rise,
+  .word-in,
   .marquee-track,
   .skeleton,
   .chart-bar,
