@@ -103,16 +103,23 @@ Measured from `next build` (Next.js 15.5, production):
 | Route | First-load JS |
 | --- | --- |
 | Shared by all pages | 103 kB |
+| Marketing home `/` | 189 kB |
+| Log in / sign up | 111 kB |
 | Storefront home `/s/[slug]` | 170 kB |
 | Product page | 177 kB |
-| Checkout | 114 kB |
+| Cart | 110 kB |
+| Checkout | 115 kB |
 | Order page (with rewards) | 156 kB |
-| Unsubscribe page | 103 kB |
+| Merchant dashboard | 157 kB |
+| Store builder | 238 kB |
 | Middleware | 35.7 kB |
 
 Other measures:
 - **Storefront data:** deduplicated within a request (React `cache`), so a page loads the store, theme and live sales once. There is no cross-request data cache yet, so every storefront view queries the database; that is the first thing to add if traffic grows. Checkout reads sales fresh inside the order transaction.
 - **Motion:** section reveals use one IntersectionObserver per section and do nothing under reduced motion.
+- **First paint:** above-the-fold entrances (marketing hero, auth form, storefront hero copy) are CSS animations, so that content is in the server HTML and visible before JavaScript loads; they are switched off under reduced motion and for stores whose theme turns motion off.
+- **Images:** every image goes through one `Img` component (lazy loading and async decoding; the hero and first gallery photo load eagerly at high priority). Photos are shrunk in the browser before upload (longest edge 1600px, WebP), so storefronts serve small files without a paid image-transform service.
+- **Loading and errors:** skeleton screens for the storefront home and product pages; error boundaries with a retry for the app, dashboard and storefront.
 - **Campaign sending:** runs in batches of 40 on the background queue, so request time doesn't grow with list size.
 
 Not measured in this round: Lighthouse scores, real-user Core Web Vitals, and load tests. These should be run against the deployed site before calling it production-ready.
